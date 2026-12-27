@@ -5,14 +5,14 @@ and nothing to install for the guests.
 
 **Play in the browser: https://philffm.github.io/fun-tabletop/**
 
-The games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) as an Android and iOS app.
-One phone is the table; everybody else scans the code and plays in their browser. No server on the internet, no accounts.
+This is the games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) without the Kindle: in the
+browser, and as an Android and iOS app.
 
 Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, Backspin.
 
 ## Build
 
-    tools/sync.sh                      # take the games server from ../kindle-palmos-repo
+    tools/sync.sh                      # take the games server from a Pocket Pumpkin checkout next to this one
     ZIG_VM=kbuild android/build.sh     # -> android/build/games.apk (or with zig installed: android/build.sh)
     open ios/Games.xcodeproj           # pick your team under Signing, then Run
     web/build.sh                       # -> web/dist/: static files for any https server (needs zig or pip ziglang)
@@ -35,7 +35,7 @@ ciphertext, the connecting IP addresses and the time.
   fewer also name the song. No Spanish station of the list does; the radio directory fills in where it can.
 - The web version plays the clips but offers no saving. The music belongs to its owners.
 
-## What works, what does not
+## The apps: what works, what does not
 
 | | Android | iOS |
 |---|---|---|
@@ -61,10 +61,12 @@ ciphertext, the connecting IP addresses and the time.
 - The traffic is plain HTTP inside the local network. Backspin uses the Wi-Fi or mobile data of the host phone
   (about 0.5 MB a song); many stations are plain HTTP, so the iOS app allows that, which a store review will ask about.
 
-**Before publishing in a store**
+**App stores**
 
-- The Pocket Pumpkin repository is GPLv3, which does not fit the App Store. The games server is meant to be your own code
-  and can then be licensed separately; check that nobody else's code is in it. `qrcodegen` is Project Nayuki's, MIT.
-- Android runs the server as a second process from a library file. That is fine for installing the APK yourself; for the
-  Play Store it should become a JNI library built with the NDK.
+- Not prepared for a store: on Android the server runs as a second process from a library file, which should become a JNI
+  library; iOS allows any web address for the radio streams, which a review will ask about.
 - Backspin with recorded radio, and saving clips, would be a copyright problem in a store.
+
+## Licence
+
+GPL-3.0, see `LICENSE`. The QR code generator (`core/qrcodegen.*`) is by Project Nayuki, MIT.
