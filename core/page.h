@@ -1,4 +1,4 @@
-// Generated from page.html by mkpage.py. Do not edit.
+// Generated from page.html by tools/mkpage.py. Do not edit.
 static const char PAGE[] =
   "<!DOCTYPE html>\n"
   "<html lang=\"en\"><head><meta charset=\"utf-8\">\n"
@@ -126,7 +126,7 @@ static const char PAGE[] =
   "  api('/api/join','name='+encodeURIComponent(n)+'&dev='+DEV).then(function(r){JOINING=false;if(r.error){ERR=r.error;draw();return}ME=r.id;NAME=n;localStorage.gid=ME;localStorage.gname=n;LP=[{id:r.id,name:n,seat:r.seat}];saveLP();ERR='';V=0;\n"
   "    // show it at once: the page's waiting request may be one the network has long dropped\n"
   "    return fetch('/api/state?id='+encodeURIComponent(ME)+'&v=0').then(function(x){return x.json()}).then(function(s){S=s;V=s.v;draw()})\n"
-  "  }).catch(function(){JOINING=false;ERR='The Kindle does not answer';draw()})\n"
+  "  }).catch(function(){JOINING=false;ERR='The table does not answer';draw()})\n"
   "}\n"
   "function start(g,l){api('/api/new','id='+hostId()+'&game='+g+'&lang='+(l||'en')+'&deck=4').then(function(r){ERR=r.error||'';pend=[];sel=-1;draw()})}\n"
   "var TITLES={fourrow:'Four in a Row',tilewords:'Tilewords',talk:'Tell me more',likely:'Most likely to',rather:'Would you rather',spy:'Imposter',backspin:'Backspin'};\n"
@@ -141,7 +141,7 @@ static const char PAGE[] =
   "  var tw=S.game=='tilewords'&&S.me>=0&&ME;document.body.className=tw?'tw':'';\n"
   "  var h=tw?'':title();\n"
   "  if(S.me<0||!ME){\n"
-  "    h+='<div class=\"card\"><p>Join the table on the Kindle.</p><input id=\"nm\" placeholder=\"Your name\" value=\"'+esc(NAME)+'\" maxlength=\"20\" autocomplete=\"off\"><div style=\"height:10px\"></div><button onclick=\"join()\">Join</button>'+(ERR?'<p class=\"err\">'+esc(ERR)+'</p>':'')+'</div>';\n"
+  "    h+='<div class=\"card\"><p>Join the table.</p><input id=\"nm\" placeholder=\"Your name\" value=\"'+esc(NAME)+'\" maxlength=\"20\" autocomplete=\"off\"><div style=\"height:10px\"></div><button onclick=\"join()\">Join</button>'+(ERR?'<p class=\"err\">'+esc(ERR)+'</p>':'')+'</div>';\n"
   "    if(S.players.length)h+='<h2>At the table</h2>'+players();\n"
   "    app.innerHTML=h;return\n"
   "  }\n"
@@ -303,7 +303,7 @@ static const char PAGE[] =
   "  });\n"
   "  h+='</div>';\n"
   "  if(S.next>=0)h+='<div class=\"next\">Next up: <b>'+GAMES[S.next].name+'</b></div>';\n"
-  "  h+='<p><small>The Kindle starts the game (and asks which language). Heart the ones you would like.</small></p>';\n"
+  "  h+='<p><small>The host starts the game. Heart the ones you would like.</small></p>';\n"
   "  if(LP.length<4)h+='<div class=\"card\" style=\"margin-top:12px\"><b>Playing on this phone too?</b><small style=\"display:block;margin:2px 0 8px\">'+(LP.length>1?'On this phone: '+LP.map(function(p){return esc(p.name)}).join(', ')+'. ':'')+'Add another player here and pass the phone between turns.</small><input id=\"nm2\" placeholder=\"Name of the next player\" maxlength=\"20\" autocomplete=\"off\"><div style=\"height:8px\"></div><button class=\"ghost\" onclick=\"addLocal()\">Add a player on this phone</button></div>';\n"
   "  return h\n"
   "}\n"
