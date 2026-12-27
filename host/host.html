@@ -52,7 +52,7 @@ function qr(rows){
   var k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,n+8,n+8);k.fillStyle='#000';
   for(y=0;y<n;y++)for(x=0;x<n;x++)if(l[y][x]=='1')k.fillRect(x+4,y+4,1,1);
 }
-// the app calls this once a second: {url, qr, table}
+// app.js calls this once a second: {url, qr, table}
 function update(s){
   el('url').textContent=s.url||'No Wi-Fi: join a network or switch on the hotspot.';
   if(s.url)qr(s.qr);

@@ -1,5 +1,5 @@
 // One page for both sides: without #join it is the table, with it a guest. The host screen and the players' page are
-// the ones the apps and the Kindle use, each in a frame whose fetch goes to the table instead of a server.
+// the ones the Kindle uses, each in a frame whose fetch goes to the table instead of a server.
 import { startTable } from './table.js';
 import { startRadio } from './radio.js';
 import * as peer from './peer.js';

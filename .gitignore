@@ -1,5 +1,4 @@
 build/
 .DS_Store
-xcuserdata/
 __pycache__/
 web/dist/

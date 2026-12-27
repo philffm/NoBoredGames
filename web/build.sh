@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 rm -rf web/dist && mkdir -p web/dist
-BUILD='zig cc -target wasm32-wasi -Os -s -mexec-model=reactor -D_WASI_EMULATED_SIGNAL -Iweb/stub -w web/server.c core/host.c core/qrcodegen.c -lwasi-emulated-signal -o games.wasm'
+BUILD='zig cc -target wasm32-wasi -Os -s -mexec-model=reactor -D_WASI_EMULATED_SIGNAL -Iweb/stub -w web/server.c core/qrcodegen.c -lwasi-emulated-signal -o games.wasm'
 if command -v zig > /dev/null; then sh -c "$BUILD" && mv games.wasm web/dist/
 elif python3 -c 'import ziglang' 2> /dev/null; then python3 -m ziglang ${BUILD#zig } && mv games.wasm web/dist/
 else

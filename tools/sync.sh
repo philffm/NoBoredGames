@@ -9,4 +9,3 @@ python3 -I tools/mkpage.py "$K/pumpkinos-kindle/games/page.html"
 echo "$(git -C "$K" rev-parse --short HEAD)" > core/SOURCE
 # Backspin's stations: the list inside listen.sh
 sed -n "/<<'ADFREE'/,/^ADFREE/p" "$K/pumpkinos-kindle/listen.sh" | sed '1d;$d' > core/stations.txt
-python3 -I tools/mkhost.py

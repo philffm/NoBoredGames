@@ -30,5 +30,20 @@ EXPORT("tick") void web_tick(void) {
   if (bk_tick()) wake();
   for (i = 0; i < nwait; i++) if (now - waiting[i].t >= 25) { answer_state(waiting[i].fd, waiting[i].id); web_close(waiting[i].fd); waiting[i--] = waiting[--nwait]; }
 }
-#include "../core/host.h"
-EXPORT("qr") const char *web_qr(void) { return host_qr(request); }   /* the text is in buffer() */
+#include "../core/qrcodegen.h"
+static const char *join_qr(const char *text) {   // one line of 0 and 1 per row
+  static uint8_t qr[qrcodegen_BUFFER_LEN_MAX], tmp[qrcodegen_BUFFER_LEN_MAX];
+  static char out[178 * 178];
+  int x, y, n = 0, size;
+  out[0] = 0;
+  if (!qrcodegen_encodeText(text, tmp, qr, qrcodegen_Ecc_MEDIUM, qrcodegen_VERSION_MIN, qrcodegen_VERSION_MAX, qrcodegen_Mask_AUTO, true)) return out;
+  size = qrcodegen_getSize(qr);
+  for (y = 0; y < size; y++) {
+    for (x = 0; x < size; x++) out[n++] = qrcodegen_getModule(qr, x, y) ? '1' : '0';
+    out[n++] = '\n';
+  }
+  out[n] = 0;
+  return out;
+}
+
+EXPORT("qr") const char *web_qr(void) { return join_qr(request); }   /* the text is in buffer() */

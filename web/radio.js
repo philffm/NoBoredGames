@@ -1,6 +1,6 @@
 // Backspin's radio in the browser, over the host's own connection. Only stations a web page may read (CORS, https):
 // those that answer the metadata request, and laut.fm through its own interface. It talks to the server through the
-// same files as on the Kindle and in the apps.
+// same files as on the Kindle.
 const LIVE = 20, FIRST = 6, AHEAD = 2;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clean = s => String(s || '').replace(/[\x00-\x1f|]+/g, ' ').replace(/  +/g, ' ').trim();
