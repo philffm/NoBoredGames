@@ -43,6 +43,9 @@ public class MainActivity extends Activity {
                 onHost = false;
                 return false;
             }
+            @Override public void onPageFinished(WebView v, String u) {
+                if (!onHost && u.startsWith(LOCAL)) v.evaluateJavascript(asset("kinds.js") + asset("hostbar.js"), null);
+            }
         });
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.setOnApplyWindowInsetsListener((v, in) -> {   // Android 15 draws apps under the status and navigation bars
@@ -73,18 +76,18 @@ public class MainActivity extends Activity {
     private File clip() { return new File(getCacheDir(), "backspin-clip.mp3"); }
 
     private void startRadio() {   // Backspin's radio; the server asks it through files in radioDir()
-        try (InputStream in = getAssets().open("stations.txt")) {
-            radio = new Radio(radioDir(), clip(), new String(read(in), "UTF-8"));
-            radio.start();
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        radio = new Radio(radioDir(), clip(), asset("stations.txt"));
+        radio.start();
     }
 
     private void showHost() {
         onHost = true;
-        try (InputStream in = getAssets().open("host.html")) {
-            web.loadDataWithBaseURL(LOCAL, new String(read(in), "UTF-8"), "text/html", "UTF-8", null);
+        web.loadDataWithBaseURL(LOCAL, asset("host.html").replace("/*KINDS*/", asset("kinds.js")), "text/html", "UTF-8", null);
+    }
+
+    private String asset(String name) {
+        try (InputStream in = getAssets().open(name)) {
+            return new String(read(in), "UTF-8");
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }

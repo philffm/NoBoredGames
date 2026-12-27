@@ -125,6 +125,8 @@ final class Radio {
     private void newKind(String k) {
         queueNo++;
         kind = k;
+        filler = null;   // the old one gives up at its next step; a new one may start at once
+        Log.i(TAG, "kind " + k);
         for (Round r : drain()) r.clip.delete();
     }
 
@@ -352,6 +354,7 @@ final class Radio {
 
     private void publish(Round r, String age) throws IOException {
         put("round.url", "clip");
+        Log.i(TAG, "round from " + r.station + " (" + r.found.year + "), kind " + kind);
         put("round", r.found.year + "|" + r.found.artist + "|" + r.found.title + "|" + r.station + "|" + r.found.seconds + "|" + age);
     }
 
