@@ -9,9 +9,30 @@ iframe{flex:1;border:0;width:100%}
 [hidden]{display:none!important}
 #back{font:inherit;font-weight:700;border:0;border-bottom:1px solid #000;background:#fff;text-align:left;padding:8px 16px}
 #note{padding:16px}
+#i{position:fixed;top:8px;right:8px;width:30px;height:30px;border:2px solid #000;border-radius:50%;background:#fff;font:italic 700 17px Georgia,serif;padding:0;z-index:2}
+#about{position:fixed;inset:0;background:#fff;overflow:auto;z-index:3;padding:14px 16px 40px;line-height:1.45}
+#about .box{max-width:560px;margin:0 auto}#about h2{font-size:17px;margin:22px 0 6px}#about a{color:#000}
+#about button{font:inherit;font-weight:700;border:2px solid #000;border-radius:8px;background:#000;color:#fff;padding:10px 16px}
 </style></head><body>
 <button id="back" hidden>‹ Table</button>
 <p id="note">Loading …</p>
 <div id="frames"></div>
+<button id="i" aria-label="How it works and privacy">i</button>
+<div id="about" role="dialog" aria-label="How it works" hidden><div class="box">
+<button id="close">Close</button>
+<h2>How it works</h2>
+<p><b>One phone is the table.</b> Open this page on it, and let the others scan the code or send them the link. Nothing to
+install, no accounts.</p>
+<ul>
+<li>Keep the table's phone unlocked, with this page in front. Closing or reloading it ends the table.</li>
+<li>Everybody should be on the same Wi-Fi (or the table phone's hotspot).</li>
+<li>The table starts the games. <b>Play on this phone</b> lets its owner play too.</li>
+<li><b>Link</b> beside a game sends a link that opens a table for just that game.</li>
+<li><b>Backspin</b> plays a few seconds of a song from live radio; place it by year on your timeline.</li>
+</ul>
+<p>Phones talk to the table directly. Two public message brokers only introduce them, with encrypted messages.
+<a href="https://github.com/philffm/fun-tabletop/blob/main/docs/HOW-IT-WORKS.md" target="_blank" rel="noopener">More in the source</a>.</p>
+<div id="privacy"></div>
+</div></div>
 <script type="module" src="app.js"></script>
 </body></html>

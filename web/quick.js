@@ -1,0 +1,40 @@
+// A link to one game (#play=…): put on top of the players' page while nobody is playing. The host gets the invitation
+// and one Start button; guests are told what they are waiting for. window.QUICK says which game and who this is.
+(function(){
+  var Q=window.QUICK;if(!Q||document.getElementById('quick'))return;
+  var css=document.createElement('style');
+  css.textContent='.card:has(.g),.card:has(.g) ~ p{display:none!important}#quick{border:2px solid #000;border-radius:8px;padding:14px;margin:44px 14px 10px;text-align:center}'+
+    '#quick h2{margin:0 0 6px}#quick canvas{width:min(220px,60vw);height:auto;image-rendering:pixelated;margin:8px auto;display:block}#quick button{margin:4px}#quick small{display:block}';
+  document.head.appendChild(css);
+  var box=document.createElement('div');box.id='quick';
+  box.innerHTML='<h2></h2><small class="who"></small>';
+  box.querySelector('h2').textContent=Q.name;
+  var who=box.querySelector('.who'),go=null;
+  if(Q.host){
+    var c=document.createElement('canvas'),rows=Q.qr.trim().split('\n'),n=rows.length,m=4,x=c.getContext('2d');
+    c.width=c.height=(n+2*m)*4;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+    rows.forEach(function(r,j){for(var i=0;i<n;i++)if(r[i]=='1')x.fillRect((i+m)*4,(j+m)*4,4,4)});
+    var send=document.createElement('button');send.className='ghost';send.textContent='Send the invitation';
+    send.onclick=function(){
+      var done=function(){send.textContent='Link copied'};
+      if(navigator.share)navigator.share({title:Q.name,url:Q.url}).catch(function(){});
+      else navigator.clipboard.writeText(Q.url).then(done,function(){prompt('The invitation',Q.url)});
+    };
+    go=document.createElement('button');
+    go.onclick=function(){
+      var l=Q.game=='backspin'?(localStorage.kind||'any'):(localStorage.lang||'en');
+      fetch('/api/kstart',{method:'POST',body:'game='+Q.game+'&lang='+l+'&deck=4'})
+        .then(function(r){return r.json()}).then(function(r){if(r.error)who.textContent=r.error});
+    };
+    box.insertBefore(c,who);box.appendChild(send);box.appendChild(go);
+  }
+  var main=document.querySelector('main')||document.body;main.parentNode.insertBefore(box,main);
+  function tick(){
+    var lobby=!window.S||S.game=='none';box.hidden=!lobby;box.style.display=lobby?'':'none';if(!lobby)return;
+    var k=window.S&&S.players?S.players.length:0,need=Math.max(0,Q.min-k);
+    who.textContent=need?(need+(need==1?' more player':' more players')+' needed'):k+' at the table';
+    if(go){go.disabled=!!need;go.textContent='Start '+Q.name;go.style.opacity=need?.4:1}
+    else if(!need)who.textContent+='. The host starts the game.';
+  }
+  setInterval(tick,400);tick();
+})();

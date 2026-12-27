@@ -111,9 +111,10 @@ async function yearOf(artist, title) {
   return best;
 }
 
-export function startRadio(table, stationList, note) {
-  const stations = stationList.split('\n').map(l => l.split('|')).filter(f => f.length >= 3)
+export function startRadio(table, stationList, moreList, note) {
+  const parse = list => list.split('\n').map(l => l.split('|')).filter(f => f.length >= 3)
     .map(([kinds, url, name]) => ({ kinds, url: url.replace(/^http:/, 'https:'), name }));
+  const stations = parse(stationList), more = parse(moreList);   // hand-picked, and from the public directory
   let played = [];
   try { played = JSON.parse(localStorage.played || '[]'); } catch (e) { /* no memory, then */ }   // survives a reload
   const taken = new Set(), used = new Map();   // songs a search is recording right now; station -> when it gave one
@@ -127,20 +128,24 @@ export function startRadio(table, stationList, note) {
 
   async function pick(k) {
     const tag = k === 'any' ? '' : k, decade = /^\d0s$/.test(tag);
-    const first = [], rest = [];
-    for (const s of stations) {
-      const has = s.kinds.split(' ').includes(tag);
-      if (decade && /\d0s/.test(s.kinds) && !has) continue;
-      const fits = decade || !tag ? !/\b(de|fr|es)\b/.test(s.kinds) : has;
-      if (fits) (decade && has ? first : rest).push(s);
-    }
-    let list = shuffle(first).concat(shuffle(rest));
-    if (list.length < 8 || decade) {   // the radio directory; stations a page may not read simply answer nothing
+    const fitting = from => {
+      const first = [], rest = [];
+      for (const s of from) {
+        const has = s.kinds.split(' ').includes(tag);
+        if (decade && /\d0s/.test(s.kinds) && !has) continue;
+        if (decade || !tag ? !/\b(de|fr|es)\b/.test(s.kinds) : has) (decade && has ? first : rest).push(s);
+      }
+      return [shuffle(first), shuffle(rest)];
+    };
+    const mixed = (a, b) => { const out = []; for (let i = 0; i < a.length || i < b.length; i++) { if (i < a.length) out.push(a[i]); if (i < b.length) out.push(b[i]); } return out; };
+    const [a1, a2] = fitting(stations), [b1, b2] = fitting(more);
+    let list = mixed(a1, b1).concat(mixed(a2, b2));
+    if (list.length < 8) {   // the list was not built, or is short here: ask the directory now
       const t = !tag ? 'pop' : tag === '00s' || tag === '10s' ? '20' + tag : { de: 'german', en: 'english', fr: 'french', es: 'spanish' }[tag] || tag;
       const j = await json('https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&is_https=true&codec=MP3&order=clickcount&reverse=true&limit=60&tag=' + encodeURIComponent(t));
-      const more = ((j || []).filter(s => /^https:/.test(s.url_resolved) && !s.hls && !/remix|dj|party|mix|top 100/i.test(s.name)))
+      const live = ((j || []).filter(s => /^https:/.test(s.url_resolved) && !s.hls && !/remix|dj|party|mix|top 100/i.test(s.name)))
         .map(s => ({ kinds: tag, url: s.url_resolved, name: clean(s.name) }));
-      list = list.slice(0, decade ? 8 : 24).concat(shuffle(more).slice(0, 16));
+      list = list.concat(shuffle(live).slice(0, 16));
     }
     const resting = s => Date.now() - (used.get(s.name) || 0) < REST;
     return list.filter(s => !resting(s)).concat(list.filter(resting));
@@ -151,7 +156,7 @@ export function startRadio(table, stationList, note) {
     if (live) status('busy finding stations');
     const all = await pick(k);
     check(signal);
-    for (let from = 0; from < Math.min(all.length, 32); from += 8) {
+    for (let from = 0; from < Math.min(all.length, 48); from += 8) {
       const batch = all.slice(from, from + 8), songs = await Promise.all(batch.map(nowPlaying));
       check(signal);
       for (let i = 0; i < batch.length; i++) {

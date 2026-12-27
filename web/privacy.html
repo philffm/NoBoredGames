@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fun Tabletop: privacy</title>
+<style>body{font:16px/1.45 system-ui,sans-serif;max-width:620px;margin:0 auto;padding:16px}h2{font-size:17px;margin-top:24px}</style></head><body>
+<h1>Privacy</h1>
+<p>Fun Tabletop is a private, non-commercial hobby project. It has no accounts, no advertising, no analytics and no
+cookies, and its author receives no data from you.</p>
+<h2>What stays at the table</h2>
+<p>Names and everything you type in a game go directly from your phone to the host's phone (WebRTC) and are gone when the
+host closes the page. Your name, and on the host's phone the list of songs already played, are kept in your own
+browser's storage until you clear it.</p>
+<h2>Who else sees something</h2>
+<ul>
+<li><b>GitHub Pages</b> serves these files and logs IP addresses.</li>
+<li><b>EMQX</b> and <b>HiveMQ</b>, public message brokers, introduce a guest to the host. They see IP addresses, the time
+and an encrypted message they cannot read.</li>
+<li>Phones at one table learn each other's network address, which a direct connection needs.</li>
+<li><b>Backspin only, on the host's phone:</b> the radio stations it listens to (and the directory radio-browser.info),
+and Apple (iTunes search), MusicBrainz and Deezer, which are asked for the year of a song. They see the host's IP
+address; the last three also the artist and title.</li>
+</ul>
+<p>Some of these are outside the European Union.</p>
+<h2>Questions</h2>
+<p>Open an issue at <a href="https://github.com/philffm/fun-tabletop/issues">github.com/philffm/fun-tabletop</a> (issues are public).</p>
+</body></html>

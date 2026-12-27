@@ -10,6 +10,14 @@ browser.
 
 Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, Backspin.
 
+## Links
+
+- `…/fun-tabletop/` sets up a table for all games.
+- `…/fun-tabletop/#play=tilewords` sets up a table for one game, with the invitation and a Start button (`fourrow`,
+  `tilewords`, `talk`, `likely`, `rather`, `spy`, `backspin`). The **Link** button next to each game copies it.
+
+How it works: [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md). What the web version sends where: `web/privacy.html`.
+
 ## Build
 
     tools/sync.sh                      # take the games server from a Pocket Pumpkin checkout next to this one
@@ -32,6 +40,8 @@ ciphertext, the connecting IP addresses and the time.
 - Backspin only hears stations a web page may read (CORS over https): about two thirds of the list let the audio be read,
   fewer also name the song. No Spanish station of the list does; the radio directory fills in where it can.
 - The web version plays the clips but offers no saving. The music belongs to its owners.
+- Beside the hand-picked stations in `core/stations.txt`, every deployment (and a weekly run) collects more from
+  radio-browser.info (`tools/stations.py`): only those that name the current song and allow a web page to read them.
 
 ## Not in this version
 

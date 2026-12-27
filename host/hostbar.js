@@ -3,7 +3,7 @@
 (function(){
   if(document.getElementById('hostbar'))return;
   var bar=document.createElement('div');bar.id='hostbar';
-  bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #000;font:inherit';
+  bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #000;font:inherit';
   bar.innerHTML='<label class="l">Language: <select style="font:inherit;padding:6px"><option value="en">English</option><option value="de">Deutsch</option></select></label>'+
     '<label class="r">Radio: <select style="font:inherit;padding:6px"></select></label><small></small>';
   var lang=bar.querySelector('.l select'),sel=bar.querySelector('.r select'),note=bar.querySelector('small');
