@@ -18,7 +18,7 @@ Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather,
 - `…#join=<secret>&play=tilewords` brings others to a table that is already open, for that game: the **Invite** button
   next to each game sends it.
 
-How it works: [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md). What the web version sends where: `web/privacy.html`.
+How it works: [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md). Design rules: [`docs/DESIGN.md`](docs/DESIGN.md). What the web version sends where: `web/privacy.html`.
 
 ## Build
 
