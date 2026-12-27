@@ -3,7 +3,7 @@
 The games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) as an Android and iOS app.
 One phone is the table; everybody else scans the code and plays in their browser. No server on the internet, no accounts.
 
-Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, and on Android Backspin.
+Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, Backspin.
 
 ## Build
 
@@ -20,12 +20,11 @@ Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather,
 | Server, host screen, joining | tested in the emulator | tested in the simulator |
 | Starting a game | button not yet tapped in a test | tested through the server, button not yet tapped |
 | On a real phone | not tested | not tested |
+| Backspin: find a song, record it, send it | works on a phone | works in the simulator |
 | Playing a whole game | not tested | not tested |
 
 **Not in this version**
 
-- **Backspin on iOS.** The radio (finding a song a station is playing, its year, the recording) is `Radio.java`; there is no
-  Swift version yet. On Android it uses the Wi-Fi or mobile data of the host phone, about 0.5 MB a song.
 - **The single-player games** (FreeCell, Mahjong, Sudoku, Nonogram, Lights Out, ...). They are Palm OS programs and would
   have to be written again.
 - **Word check in Tilewords.** No word list is shipped, so every word counts.
@@ -37,7 +36,8 @@ Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather,
 - Everybody must be on the same network. Guest and public Wi-Fi often keep devices apart; the host phone's hotspot works.
 - iOS may ask for access to the local network; whether joining works when that is refused is not tested.
 - There is no Wi-Fi code to scan: apps cannot read the Wi-Fi password.
-- The traffic is plain HTTP inside the local network.
+- The traffic is plain HTTP inside the local network. Backspin uses the Wi-Fi or mobile data of the host phone
+  (about 0.5 MB a song); many stations are plain HTTP, so the iOS app allows that, which a store review will ask about.
 
 **Before publishing in a store**
 

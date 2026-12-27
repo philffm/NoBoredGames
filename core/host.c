@@ -7,6 +7,8 @@
 #include "qrcodegen.h"
 
 const char *host_html(void) { return HOSTHTML; }
+const char *host_bar(void) { return HOSTBAR; }
+const char *host_stations(void) { return STATIONS; }
 
 const char *host_qr(const char *text) {   // one line of 0 and 1 per row
   static uint8_t qr[qrcodegen_BUFFER_LEN_MAX], tmp[qrcodegen_BUFFER_LEN_MAX];

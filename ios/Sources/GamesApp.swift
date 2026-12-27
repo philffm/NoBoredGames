@@ -5,11 +5,14 @@ import WebKit
 // TABLE_PORT: only for tests on a machine where 8765 is taken (the simulator shares the Mac's ports).
 private let port = ProcessInfo.processInfo.environment["TABLE_PORT"] ?? "8765"
 private let local = URL(string: "http://127.0.0.1:\(port)/")!
-private let tableFile = FileManager.default.temporaryDirectory.appendingPathComponent("table").path
+private let tmp = FileManager.default.temporaryDirectory
+private let tableFile = tmp.appendingPathComponent("table").path
+private let radioDir = tmp.appendingPathComponent("radio")
+private let clipFile = tmp.appendingPathComponent("backspin-clip.mp3")
 
 private func startServer() {
     let thread = Thread {
-        var argv: [UnsafeMutablePointer<CChar>?] = ["games", port, "out=" + tableFile].map { strdup($0) }
+        var argv: [UnsafeMutablePointer<CChar>?] = ["games", port, "out=" + tableFile, "radio=" + radioDir.path, "clip=" + clipFile.path].map { strdup($0) }
         argv.append(nil)
         _ = games_main(Int32(argv.count - 1), &argv)
     }
@@ -49,6 +52,8 @@ private func address() -> String? {
     override init() {
         super.init()
         web.navigationDelegate = self
+        let radio = Radio(dir: radioDir, clip: clipFile, stationList: String(cString: host_stations()))
+        Task.detached { await radio.run() }
         startServer()
         showHost()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
@@ -69,6 +74,10 @@ private func address() -> String? {
         guard let data = try? JSONSerialization.data(withJSONObject: ["url": url, "qr": qr, "table": table]),
               let json = String(data: data, encoding: .utf8) else { return }
         web.evaluateJavaScript("window.update&&update(\(json))")
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if !onHost { web.evaluateJavaScript(String(cString: host_bar())) }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
