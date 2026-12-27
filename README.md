@@ -35,7 +35,7 @@ Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather,
 - The table only runs while the app is open. iOS stops it as soon as the app goes to the background; Android may too.
   The app keeps the screen on.
 - Everybody must be on the same network. Guest and public Wi-Fi often keep devices apart; the host phone's hotspot works.
-- iOS asks once for access to the local network. Without it nobody can join.
+- iOS may ask for access to the local network; whether joining works when that is refused is not tested.
 - There is no Wi-Fi code to scan: apps cannot read the Wi-Fi password.
 - The traffic is plain HTTP inside the local network.
 
