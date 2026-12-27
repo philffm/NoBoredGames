@@ -1,10 +1,28 @@
 // Guests talk to the host's browser directly (WebRTC). One request is one message; the answer is a header and bytes.
-import { SIGNAL, ICE } from './config.js';
+import { BROKERS, ICE } from './config.js';
+import { connect } from './mqtt.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const id = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => (b % 36).toString(36)).join('');
-const post = (room, box, data) => fetch(`${SIGNAL}?room=${room}&box=${box}`, { method: 'POST', body: JSON.stringify(data) });
-const take = async (room, box) => { try { return await (await fetch(`${SIGNAL}?room=${room}&box=${box}`, { cache: 'no-store' })).json(); } catch (e) { return []; } };
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const random = n => crypto.getRandomValues(new Uint8Array(n));
+const id = () => [...random(10)].map(b => (b % 36).toString(36)).join('');
+
+/** The secret of a table: it goes into the link after "#", which browsers do not send to any server. */
+export const newRoom = () => b64(random(16));
+
+/** From the secret: the key for the messages, and a topic name that does not give the secret away. */
+async function table(room) {
+  const raw = unb64(room);
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...enc.encode('fun-tabletop topic'), ...raw])));
+  return {
+    topic: 'fun-tabletop/' + b64(hash.slice(0, 18)),
+    async seal(o) { const iv = random(12), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(o)))); const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return out; },
+    async open(d) { try { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, key, d.slice(12)))); } catch (e) { return null; } }   // not ours
+  };
+}
 const gathered = pc => new Promise(done => {
   if (pc.iceGatheringState === 'complete') return done();
   pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && done());
@@ -12,12 +30,13 @@ const gathered = pc => new Promise(done => {
 });
 const CHUNK = 16000;
 
-export const newRoom = id;
-
 /** The host: answers every guest who knocks; handle(method, path, body) -> {status, type, body}. */
 export async function host(room, handle) {
-  for (;;) {
-    for (const offer of await take(room, 'host')) {
+  const t = await table(room), seen = new Set(), links = new Map();
+  async function knock(data) {
+    const offer = await t.open(data);
+    if (!offer || !offer.sdp || !/^[a-z0-9]{10}$/.test(offer.guest) || seen.has(offer.guest) || seen.size > 500) return;
+    seen.add(offer.guest);   // it arrives once from each broker
       const pc = new RTCPeerConnection({ iceServers: ICE });
       pc.ondatachannel = ({ channel }) => {
         let turn = Promise.resolve();   // answers go out one whole after the other
@@ -37,10 +56,15 @@ export async function host(room, handle) {
         await pc.setRemoteDescription(offer.sdp);
         await pc.setLocalDescription(await pc.createAnswer());
         await gathered(pc);
-        await post(room, offer.guest, { sdp: pc.localDescription });
+        const answer = await t.seal({ sdp: pc.localDescription });
+        for (const link of links.values()) link.publish(t.topic + '/' + offer.guest, answer);
       } catch (e) { console.warn(e); }
-    }
-    await sleep(1500);
+  }
+  for (;;) {   // stay connected to the brokers, so guests can come at any time
+    await Promise.all(BROKERS.filter(url => !links.has(url)).map(async url => {
+      try { links.set(url, await connect(url, t.topic, knock, () => links.delete(url))); } catch (e) { console.warn(e.message); }
+    }));
+    await sleep(5000);
   }
 }
 
@@ -50,13 +74,21 @@ export async function join(room) {
   channel.binaryType = 'arraybuffer';
   await pc.setLocalDescription(await pc.createOffer());
   await gathered(pc);
-  await post(room, 'host', { guest: me, sdp: pc.localDescription });
-  for (let i = 0; ; i++) {
-    const [answer] = await take(room, me);
-    if (answer) { await pc.setRemoteDescription(answer.sdp); break; }
-    if (i > 20) throw new Error('the table does not answer');
-    await sleep(1000);
+  const t = await table(room), links = [];
+  let answered = false, got;
+  const answer = new Promise(r => got = r);
+  const listen = async data => { const a = await t.open(data); if (a && a.sdp && !answered) { answered = true; got(a); } };
+  await Promise.all(BROKERS.map(async url => { try { links.push(await connect(url, t.topic + '/' + me, listen)); } catch (e) { console.warn(e.message); } }));
+  if (!links.length) throw new Error('cannot reach the message brokers: is this phone online?');
+  const offer = await t.seal({ guest: me, sdp: pc.localDescription });
+  let reply = null;
+  for (let i = 0; i < 5 && !reply; i++) {   // again if the host was just reconnecting
+    for (const link of links) link.publish(t.topic, offer);
+    reply = await Promise.race([answer, sleep(5000)]);
   }
+  for (const link of links) link.close();
+  if (!reply) throw new Error('the table does not answer: is it still open?');
+  await pc.setRemoteDescription(reply.sdp);
   await new Promise((done, fail) => { channel.onopen = done; setTimeout(() => fail(new Error('no direct connection: are you on the same Wi-Fi?')), 15000); });
   const waiting = new Map();
   let n = 0, now = null;

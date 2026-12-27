@@ -1,10 +1,10 @@
-// One page for both sides: without ?join it is the table, with it a guest. The host screen and the players' page are
+// One page for both sides: without #join it is the table, with it a guest. The host screen and the players' page are
 // the ones the apps and the Kindle use, each in a frame whose fetch goes to the table instead of a server.
 import { startTable } from './table.js';
 import { startRadio } from './radio.js';
 import * as peer from './peer.js';
 
-const room = new URLSearchParams(location.search).get('join');
+const room = new URLSearchParams(location.hash.slice(1)).get('join');
 const note = document.getElementById('note');
 const frames = document.getElementById('frames');
 
@@ -12,13 +12,14 @@ function frame(html, send, after) {
   const f = document.createElement('iframe');
   f.allow = 'autoplay';
   const route = (url, o = {}) => {
-    const u = new URL(url, location.origin + '/');
+    const u = new URL(String(url).replace(/^null(?=\/)/, ''), location.origin + '/');   // a srcdoc frame's origin is "null"
     const answer = send(o.method || 'GET', u.pathname + u.search, o.body && String(o.body))
       .then(a => new Response(a.body.length ? a.body : null, { status: a.status, headers: { 'Content-Type': a.type } }));
     return !o.signal ? answer : Promise.race([answer, new Promise((_, no) => o.signal.addEventListener('abort', () => no(new DOMException('aborted', 'AbortError'))))]);
   };
   window['route' + frames.childElementCount] = route;
-  f.srcdoc = html.replace('<head>', `<head><script>window.fetch=parent.route${frames.childElementCount}<\/script>`);
+  // no saving of clips here: the public version only plays them
+  f.srcdoc = html.replace('<head>', `<head><style>.save{display:none!important}</style><script>window.fetch=parent.route${frames.childElementCount}<\/script>`);
   if (after) f.onload = () => after(f);
   frames.appendChild(f);
   return f;
@@ -45,7 +46,7 @@ async function hostSide() {
   const local = (m, p, b) => answer(m, p, b, true);
   const code = sessionStorage.room || (sessionStorage.room = peer.newRoom());
   peer.host(code, (m, p, b) => answer(m, p, b, false));
-  const url = location.origin + location.pathname + '?join=' + code;
+  const url = location.origin + location.pathname + '#join=' + code;
   const qr = table.qr(url);
   note.remove();
   let player = null;
@@ -70,4 +71,5 @@ async function hostSide() {
   addEventListener('beforeunload', e => e.preventDefault());   // the table lives in this tab
 }
 
+addEventListener('hashchange', () => location.reload());   // a link pasted into an open tab
 (room ? guest() : hostSide()).catch(e => { console.error(e); note.textContent = e.message || String(e); });
