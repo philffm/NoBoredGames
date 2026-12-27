@@ -1,0 +1,16 @@
+#!/bin/sh
+# -> web/dist/: static files plus signal.php. The server is compiled to WebAssembly with zig (ZIG_VM=<lima instance>).
+set -e
+cd "$(dirname "$0")/.."
+rm -rf web/dist && mkdir -p web/dist
+BUILD='zig cc -target wasm32-wasi -Os -s -mexec-model=reactor -D_WASI_EMULATED_SIGNAL -Iweb/stub -w web/server.c core/host.c core/qrcodegen.c -lwasi-emulated-signal -o games.wasm'
+if command -v zig > /dev/null; then sh -c "$BUILD" && mv games.wasm web/dist/
+else
+  [ -n "$ZIG_VM" ] || { echo "no zig: install it or set ZIG_VM"; exit 1; }
+  COPYFILE_DISABLE=1 tar cf - core web/server.c web/stub | limactl shell "$ZIG_VM" -- bash -c \
+    "d=\$(mktemp -d); cd \$d && tar xf - 2>/dev/null; zig() { ~/zigenv/bin/python -m ziglang \"\$@\"; }; $BUILD >&2 && cat games.wasm" > web/dist/games.wasm
+fi
+[ -s web/dist/games.wasm ]
+cp web/index.html web/app.js web/table.js web/wasi.js web/radio.js web/peer.js web/config.js web/signal.php web/dist/
+cp host/host.html host/kinds.js host/hostbar.js core/stations.txt web/dist/
+echo "built web/dist: put these files on a web server with PHP, over https"

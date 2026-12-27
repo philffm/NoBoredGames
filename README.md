@@ -10,8 +10,21 @@ Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather,
     tools/sync.sh                      # take the games server from ../kindle-palmos-repo
     ZIG_VM=kbuild android/build.sh     # -> android/build/games.apk (or with zig installed: android/build.sh)
     open ios/Games.xcodeproj           # pick your team under Signing, then Run
+    ZIG_VM=kbuild web/build.sh         # -> web/dist/: upload to a web server with PHP, served over https
 
 `core/` is a copy of the Kindle server: change the games there, then run `tools/sync.sh`.
+
+## The web version
+
+No app: the host opens the page, the guests scan its code. The server (WebAssembly), the games and Backspin's radio run in
+the host's browser; guests are connected to it directly (WebRTC). The web server only delivers the files, and
+`signal.php` passes the two connection messages between host and guest (kept for at most ten minutes).
+
+- Tested with two browser tabs on one computer (localhost); not on phones and not from a real web server.
+- The table lives in the host's tab: it has to stay open and in front.
+- Without a STUN or TURN server (`web/config.js`) it needs the same Wi-Fi without client isolation.
+- Backspin only hears stations a web page may read (CORS over https): about two thirds of the list let the audio be read,
+  fewer also name the song. No Spanish station of the list does; the radio directory fills in where it can.
 
 ## What works, what does not
 
