@@ -34,6 +34,8 @@
   de['Most likely to…']='Wer am ehesten…';de['Would you rather…']='Was wäre dir lieber…';
   for(var g in games)de[g]=games[g];
   var rules=[
+    [/^(.*?)(\d+) in the bag · no word list$/,'$1$2 im Beutel · jedes Wort zählt'],[/^(.*?)(\d+) in the bag$/,'$1$2 im Beutel'],
+    [/^Before (\d+)$/,'Vor $1'],[/^(\d+) or later$/,'$1 oder später'],[/^Between (\d+) and (\d+)$/,'Zwischen $1 und $2'],[/^(\d+) – (\d+)$/,'$1 – $2'],
     [/^♥ (.+)$/,function(m,n){return '♥ '+(games[n]||n)}],
     [/^needs (\d+) more ·$/,'noch $1 nötig ·'],[/^(\d+) more players? needed$/,'noch $1 nötig'],[/^(\d+) at the table$/,'$1 am Tisch'],[/^(\d+) at the table\. The host starts the game\.$/,'$1 am Tisch. Der Tisch startet das Spiel.'],
     [/^Here: (.*)$/,'Da: $1'],[/^Start (.+)$/,function(m,n){return (games[n]||n)+' starten'}],[/^Round (\d+)$/,'Runde $1'],[/^Round (\d+) of (\d+) · (\d+) of (\d+) answered$/,'Runde $1 von $2 · $3 von $4 haben geantwortet'],
