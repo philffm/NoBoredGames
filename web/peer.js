@@ -69,7 +69,7 @@ export async function host(room, handle) {
 }
 
 /** A guest: returns request(method, path, body) once connected. */
-export async function join(room) {
+export async function join(room, onGone) {
   const me = id(), pc = new RTCPeerConnection({ iceServers: ICE }), channel = pc.createDataChannel('table');
   channel.binaryType = 'arraybuffer';
   await pc.setLocalDescription(await pc.createOffer());
@@ -97,6 +97,6 @@ export async function join(room) {
     else { now.body.set(new Uint8Array(data), now.at); now.at += data.byteLength; }
     if (now.at >= now.body.length) { const w = waiting.get(now.h.n); waiting.delete(now.h.n); w && w({ status: now.h.status, type: now.h.type, body: now.body }); }
   };
-  channel.onclose = () => { document.body.innerHTML = '<p style="font:16px sans-serif;padding:16px">The table is gone. Reload to join again.</p>'; };
+  channel.onclose = () => onGone && onGone();
   return (method, path, body) => new Promise(done => { waiting.set(++n, done); channel.send(JSON.stringify({ n, method, path, body })); });
 }

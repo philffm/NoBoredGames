@@ -1,33 +1,42 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-body{font-family:system-ui,sans-serif;margin:0;padding:0 16px 24px;background:#fff;color:#000}
-h1{display:flex;align-items:flex-end;border-bottom:2px solid #000;margin:0 -16px 14px;font-size:20px}
+body{font-family:system-ui,sans-serif;margin:0;padding:8px 16px 24px;background:#fff;color:#000}
+h1{padding-right:44px;display:flex;align-items:flex-end;border-bottom:2px solid #000;margin:0 -16px 14px;font-size:20px}
 h1 b{background:#000;color:#fff;padding:6px 16px 4px;border-radius:0 8px 0 0}
-#qr{display:block;margin:0 auto;width:min(70vw,300px);height:auto;image-rendering:pixelated}
+#qr{display:block;margin:0 auto;width:min(62vw,260px);height:auto;image-rendering:pixelated}
 .c{text-align:center}
-.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #000;padding:8px 0;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dotted #000;padding:8px 0;gap:8px}
+.sub{display:block;font-size:13px;color:#555;min-height:18px}
+.sub button{border:0;padding:0 4px 0 0;font-size:13px;font-weight:400;text-decoration:underline;border-radius:0}
+.small{font-size:14px;margin-top:18px}
 button,a.btn{font:inherit;font-weight:700;border:2px solid #000;border-radius:10px;background:#fff;color:#000;padding:8px 16px;text-decoration:none}
 button:disabled{opacity:.3}
 .wide{display:block;width:100%;box-sizing:border-box;text-align:center;margin:14px 0}
 .on{background:#000;color:#fff}
 select{font:inherit;padding:6px}
 #err{font-weight:700}
+[hidden]{display:none!important}   /* .wide would show a hidden button */
 </style></head><body>
-<h1><b>Games</b></h1>
-<p class="c">Scan to join (same Wi-Fi)</p>
+<h1><b>Fun Tabletop</b></h1>
+<p class="c">Scan to join · same Wi-Fi</p>
 <canvas id="qr" width="1" height="1"></canvas>
-<p class="c" id="url">Starting ...</p>
-<p><b>At the table</b><br><span id="who">nobody yet</span></p>
+<p class="c"><button id="send">Send the link</button></p>
+<p class="c" id="who">Nobody here yet</p>
 <a class="btn wide on" href="/">Play on this phone</a>
-<p>Language: <select id="lang"><option value="en">English</option><option value="de">Deutsch</option></select></p>
-<p id="radio" hidden>Backspin radio: <select id="kind"></select><small id="note"></small></p>
+<button class="wide" id="end" hidden onclick="start('none')">End the game</button>
+<p id="radio" hidden>Radio: <select id="kind"></select><small id="note"></small></p>
 <div id="games"></div>
 <p id="err"></p>
-<button class="wide" id="end" hidden onclick="start('none')">End the game</button>
+<p class="small">Language of the questions: <select id="lang"><option value="en">English</option><option value="de">Deutsch</option></select></p>
 <script>
 var GAMES=[['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3],['backspin','Backspin',1]];
-var N=0,GAME='none',DRAWN='',LIST='';
+var N=0,GAME='none',DRAWN='',LIST='',URL_='';
+document.getElementById('send').onclick=function(){
+  var b=this;
+  if(navigator.share)navigator.share({text:'Join my table (same Wi-Fi)',url:URL_}).catch(function(){});
+  else navigator.clipboard.writeText(URL_).then(function(){b.textContent='Link copied'},function(){prompt('The invitation',URL_)});
+};
 var lang=document.getElementById('lang');lang.value=localStorage.lang||'en';lang.onchange=function(){localStorage.lang=lang.value};
 function el(i){return document.getElementById(i)}
 /*KINDS*/
@@ -35,7 +44,7 @@ kindSelect(el('kind'));
 el('kind').onchange=function(){localStorage.kind=this.value;if(GAME=='backspin'){post('backspin','to-'+this.value);el('note').textContent=' from the next song'}else el('note').textContent=''};
 function draw(){
   var h='';
-  GAMES.forEach(function(g){h+='<div class="row"><span>'+g[1]+(GAME==g[0]?' · running':'')+'</span><button '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
+  GAMES.forEach(function(g){h+='<div class="row"><span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running · ':N<g[2]?'needs '+(g[2]-N)+' more · ':'')+'</small></span><button '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
   if(h!=LIST)el('games').innerHTML=LIST=h;
   el('end').hidden=GAME=='none';
   el('radio').hidden=GAME!='backspin';
@@ -55,12 +64,10 @@ function qr(rows){
 }
 // app.js calls this once a second: {url, qr, table}
 function update(s){
-  el('url').textContent=s.url||'No Wi-Fi: join a network or switch on the hotspot.';
-  if(s.url)qr(s.qr);
-  el('qr').style.visibility=s.url?'visible':'hidden';
+  URL_=s.url;qr(s.qr);
   var names=[],m=/^game (\S+)/m.exec(s.table||'');GAME=m?m[1]:'none';
   (s.table||'').split('\n').forEach(function(l){var p=/^p (\d+) \S+ (.*)$/.exec(l);if(p)names.push(p[2])});
-  N=names.length;el('who').textContent=names.join(', ')||'nobody yet';draw();
+  N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';draw();
 }
 draw();
 </script></body></html>

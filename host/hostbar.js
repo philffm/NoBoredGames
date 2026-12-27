@@ -33,6 +33,7 @@
   new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
   setInterval(function(){
     var lobby=!!document.querySelector('.g'),spin=window.S&&S.game=='backspin';
-    bar.querySelector('.l').hidden=!lobby;bar.querySelector('.r').hidden=!spin;bar.style.display=lobby||spin?'flex':'none';
+    var alone=lobby&&!!window.QUICK;   // the language is chosen on the table's screen; a one-game link never shows that
+    bar.querySelector('.l').hidden=!alone;bar.querySelector('.r').hidden=!spin;bar.style.display=alone||spin?'flex':'none';
   },500);
 })();

@@ -37,13 +37,12 @@ function gameLinks(doc, invite) {
     if (!m || row.querySelector('.link')) return;
     const b = doc.createElement('button');
     b.className = 'link'; b.textContent = 'Invite'; b.title = 'Invite others to this table for this game';
-    b.style.cssText = 'margin-left:auto;margin-right:8px';
     b.onclick = () => {
       const url = invite + '&play=' + m[1], text = 'Play ' + QUICK[m[1]][0] + ' with me (same Wi-Fi)';
       if (navigator.share) navigator.share({ text, url }).catch(() => {});
       else navigator.clipboard.writeText(url).then(() => { b.textContent = 'Copied'; }, () => prompt('The invitation', url));
     };
-    row.insertBefore(b, row.querySelector('button'));
+    row.querySelector('.sub').appendChild(b);
   });
   new MutationObserver(add).observe(doc.body, { childList: true, subtree: true });
   add();
@@ -60,15 +59,23 @@ document.getElementById('i').onclick = async () => {
   }
 };
 document.getElementById('close').onclick = () => { about.hidden = true; };
+// every dead end looks the same: what happened, what to check, and one button
+function fail(why) {
+  const broken = /key|atob|encoded|decrypt/i.test(why);
+  document.body.innerHTML = `<div class="stop"><h1>${broken ? 'This link is not complete' : 'No table'}</h1><p></p>
+    <ul>${broken ? '<li>Scan the code again, or ask for the link once more.</li>' : '<li>Same Wi-Fi as the table? Mobile data does not work.</li><li>Is the table phone unlocked, with the page in front?</li>'}</ul><button>Try again</button></div>`;
+  document.querySelector('.stop p').textContent = broken ? '' : why.charAt(0).toUpperCase() + why.slice(1);
+  document.querySelector('.stop button').onclick = () => location.reload();
+}
 const text = a => new TextDecoder().decode(a.body);
 const load = async name => (await fetch(name)).text();
 
 async function guest() {
   note.textContent = 'Joining the table …';
-  const send = await peer.join(room);
+  const send = await peer.join(room, () => fail('the table is gone'));
   note.remove();
-  const extra = play && await quickScript({ host: false });
-  frame(text(await send('GET', '/')), send, extra && (f => script(f.contentDocument, extra)));
+  const extra = play && await quickScript({ host: false }), tidy = await load('tidy.js');
+  frame(text(await send('GET', '/')), send, f => { script(f.contentDocument, tidy); if (extra) script(f.contentDocument, extra); });
 }
 
 async function hostSide() {
@@ -103,8 +110,8 @@ async function hostSide() {
   back.onclick = () => show(false);
   async function show(playing) {
     if (playing && !player) {
-      const extra = play ? await quickScript({ host: true, url, qr }) : '';
-      player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); });
+      const extra = play ? await quickScript({ host: true, url, qr }) : '', tidy = await load('tidy.js');
+      player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, tidy); script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); });
     }
     screen.hidden = playing; if (player) player.hidden = !playing; back.hidden = !playing;
   }
@@ -113,4 +120,4 @@ async function hostSide() {
 }
 
 addEventListener('hashchange', () => location.reload());   // a link pasted into an open tab
-(room ? guest() : hostSide()).catch(e => { console.error(e); note.textContent = e.message || String(e); });
+(room ? guest() : hostSide()).catch(e => { console.error(e); fail(e.message || String(e)); });

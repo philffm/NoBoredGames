@@ -29,8 +29,10 @@
     box.insertBefore(c,who);box.appendChild(send);box.appendChild(go);
   }
   var main=document.querySelector('main')||document.body;main.parentNode.insertBefore(box,main);
+  var quiet=document.createElement('style');quiet.textContent='h1{display:none}';   // the game's name is the title here
   function tick(){
-    var lobby=!window.S||S.game=='none';box.hidden=!lobby;box.style.display=lobby?'':'none';if(!lobby)return;
+    var lobby=!window.S||S.game=='none';box.hidden=!lobby;box.style.display=lobby?'':'none';
+    if(lobby&&!quiet.parentNode)document.head.appendChild(quiet);if(!lobby){quiet.remove();return}
     var k=window.S&&S.players?S.players.length:0,need=Math.max(0,Q.min-k);
     who.textContent=need?(need+(need==1?' more player':' more players')+' needed'):k+' at the table';
     if(go){go.disabled=!!need;go.textContent='Start '+Q.name;go.style.opacity=need?.4:1}
