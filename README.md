@@ -1,0 +1,48 @@
+# Pocket Pumpkin Games
+
+The games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) as an Android and iOS app.
+One phone is the table; everybody else scans the code and plays in their browser. No server on the internet, no accounts.
+
+Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter.
+
+## Build
+
+    tools/sync.sh                      # take the games server from ../kindle-palmos-repo
+    ZIG_VM=kbuild android/build.sh     # -> android/build/games.apk (or with zig installed: android/build.sh)
+    open ios/Games.xcodeproj           # pick your team under Signing, then Run
+
+`core/` is a copy of the Kindle server: change the games there, then run `tools/sync.sh`.
+
+## What works, what does not
+
+| | Android | iOS |
+|---|---|---|
+| Server, host screen, joining | tested in the emulator | tested in the simulator |
+| Starting a game | button not yet tapped in a test | tested through the server, button not yet tapped |
+| On a real phone | not tested | not tested |
+| Playing a whole game | not tested | not tested |
+
+**Not in this version**
+
+- **Backspin.** It needs the radio helper (shell and Lua scripts, curl) that records stations on the Kindle. It has to be
+  rewritten in Kotlin and Swift. The players' page still lists it; starting it answers that there is no radio helper.
+- **The single-player games** (FreeCell, Mahjong, Sudoku, Nonogram, Lights Out, ...). They are Palm OS programs and would
+  have to be written again.
+- **Word check in Tilewords.** No word list is shipped, so every word counts.
+
+**Limits**
+
+- The table only runs while the app is open. iOS stops it as soon as the app goes to the background; Android may too.
+  The app keeps the screen on.
+- Everybody must be on the same network. Guest and public Wi-Fi often keep devices apart; the host phone's hotspot works.
+- iOS asks once for access to the local network. Without it nobody can join.
+- There is no Wi-Fi code to scan: apps cannot read the Wi-Fi password.
+- The traffic is plain HTTP inside the local network.
+
+**Before publishing in a store**
+
+- The Pocket Pumpkin repository is GPLv3, which does not fit the App Store. The games server is meant to be your own code
+  and can then be licensed separately; check that nobody else's code is in it. `qrcodegen` is Project Nayuki's, MIT.
+- Android runs the server as a second process from a library file. That is fine for installing the APK yourself; for the
+  Play Store it should become a JNI library built with the NDK.
+- Backspin with recorded radio, and saving clips, would be a copyright problem in a store.

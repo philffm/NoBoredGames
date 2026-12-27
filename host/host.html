@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:0 16px 24px;background:#fff;color:#000}
+h1{display:flex;align-items:flex-end;border-bottom:2px solid #000;margin:0 -16px 14px;font-size:20px}
+h1 b{background:#000;color:#fff;padding:6px 16px 4px;border-radius:0 8px 0 0}
+#qr{display:block;margin:0 auto;width:min(70vw,300px);height:auto;image-rendering:pixelated}
+.c{text-align:center}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #000;padding:8px 0;gap:8px}
+button,a.btn{font:inherit;font-weight:700;border:2px solid #000;border-radius:10px;background:#fff;color:#000;padding:8px 16px;text-decoration:none}
+button:disabled{opacity:.3}
+.wide{display:block;width:100%;box-sizing:border-box;text-align:center;margin:14px 0}
+.on{background:#000;color:#fff}
+select{font:inherit;padding:6px}
+#err{font-weight:700}
+</style></head><body>
+<h1><b>Games</b></h1>
+<p class="c">Scan to join (same Wi-Fi)</p>
+<canvas id="qr" width="1" height="1"></canvas>
+<p class="c" id="url">Starting ...</p>
+<p><b>At the table</b><br><span id="who">nobody yet</span></p>
+<a class="btn wide on" href="/">Play on this phone</a>
+<p>Language: <select id="lang"><option value="en">English</option><option value="de">Deutsch</option></select></p>
+<div id="games"></div>
+<p id="err"></p>
+<button class="wide" id="end" hidden onclick="start('none')">End the game</button>
+<script>
+var GAMES=[['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3]];
+var N=0,GAME='none',DRAWN='';
+var lang=document.getElementById('lang');lang.value=localStorage.lang||'en';lang.onchange=function(){localStorage.lang=lang.value};
+function el(i){return document.getElementById(i)}
+function draw(){
+  var h='';
+  GAMES.forEach(function(g){h+='<div class="row"><span>'+g[1]+(GAME==g[0]?' · running':'')+'</span><button '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
+  el('games').innerHTML=h;el('end').hidden=GAME=='none';
+}
+function start(g){
+  el('err').textContent='';
+  fetch('/api/kstart',{method:'POST',body:'game='+g+'&lang='+lang.value+'&deck=4'})
+    .then(function(r){return r.json()}).then(function(r){el('err').textContent=r.error||''})
+    .catch(function(){el('err').textContent='The table does not answer.'});
+}
+function qr(rows){
+  if(rows==DRAWN||!rows)return;DRAWN=rows;
+  var l=rows.trim().split('\n'),n=l.length,c=el('qr'),x,y;c.width=c.height=n+8;
+  var k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,n+8,n+8);k.fillStyle='#000';
+  for(y=0;y<n;y++)for(x=0;x<n;x++)if(l[y][x]=='1')k.fillRect(x+4,y+4,1,1);
+}
+// the app calls this once a second: {url, qr, table}
+function update(s){
+  el('url').textContent=s.url||'No Wi-Fi: join a network or switch on the hotspot.';
+  if(s.url)qr(s.qr);
+  el('qr').style.visibility=s.url?'visible':'hidden';
+  var names=[],m=/^game (\S+)/m.exec(s.table||'');GAME=m?m[1]:'none';
+  (s.table||'').split('\n').forEach(function(l){var p=/^p (\d+) \S+ (.*)$/.exec(l);if(p)names.push(p[2])});
+  N=names.length;el('who').textContent=names.join(', ')||'nobody yet';draw();
+}
+draw();
+</script></body></html>
