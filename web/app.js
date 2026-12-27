@@ -30,18 +30,18 @@ function frame(html, send, after) {
   frames.appendChild(f);
   return f;
 }
-// next to each game on the table's screen: a link that opens a table for just that game
-function gameLinks(doc, base) {
+// next to each game on the table's screen: an invitation to this table, for that game
+function gameLinks(doc, invite) {
   const add = () => doc.querySelectorAll('#games .row').forEach(row => {
     const m = /start\('(\w+)'\)/.exec(row.querySelector('button')?.getAttribute('onclick') || '');
     if (!m || row.querySelector('.link')) return;
     const b = doc.createElement('button');
-    b.className = 'link'; b.textContent = 'Link'; b.title = 'A link to start this game';
+    b.className = 'link'; b.textContent = 'Invite'; b.title = 'Invite others to this table for this game';
     b.style.cssText = 'margin-left:auto;margin-right:8px';
     b.onclick = () => {
-      const url = base + '#play=' + m[1];
-      if (navigator.share) navigator.share({ url }).catch(() => {});
-      else navigator.clipboard.writeText(url).then(() => { b.textContent = 'Copied'; }, () => prompt('Link to this game', url));
+      const url = invite + '&play=' + m[1], text = 'Play ' + QUICK[m[1]][0] + ' with me (same Wi-Fi)';
+      if (navigator.share) navigator.share({ text, url }).catch(() => {});
+      else navigator.clipboard.writeText(url).then(() => { b.textContent = 'Copied'; }, () => prompt('The invitation', url));
     };
     row.insertBefore(b, row.querySelector('button'));
   });
@@ -95,7 +95,7 @@ async function hostSide() {
       e.preventDefault();
       show(true);
     });
-    gameLinks(f.contentDocument, base);
+    gameLinks(f.contentDocument, base + '#join=' + code);
     if (play) show(true);
     setInterval(() => f.contentWindow.update && f.contentWindow.update({ url, qr, table: table.read('/g/table') || '' }), 1000);
   });
