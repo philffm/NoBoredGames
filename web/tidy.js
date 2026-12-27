@@ -2,7 +2,7 @@
 (function(){
   if(document.getElementById('tidy'))return;
   var css=document.createElement('style');css.id='tidy';
-  css.textContent='h1{padding-right:44px}.addlink{display:block;margin:14px auto;background:none;border:0;color:#000;text-decoration:underline;font-weight:400;min-height:36px;padding:4px}';
+  css.textContent='h1{padding-right:110px}body.tw main{padding-top:46px}.addlink{display:block;margin:14px auto;background:none;border:0;color:#000;text-decoration:underline;font-weight:400;min-height:36px;padding:4px}';
   document.head.appendChild(css);
   function fold(){
     document.querySelectorAll('.card > b').forEach(function(b){

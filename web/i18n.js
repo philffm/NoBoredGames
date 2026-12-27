@@ -1,0 +1,64 @@
+// English or German, chosen at the top right. The screens are written in English; in German their texts are replaced as
+// they appear (the players' page is the Kindle's, so it is translated from outside). localStorage.lang holds the choice,
+// which on the table's phone is also the language of the questions.
+(function(){
+  if(window.i18n)return;
+  var games={'Four in a Row':'Vier in einer Reihe','Tilewords':'Tilewords','Tell me more':'Erzähl mehr','Most likely to':'Wer am ehesten','Would you rather':'Was wäre dir lieber','Imposter':'Imposter','Backspin':'Backspin'};
+  var de={
+    'Games':'Spiele','Join the table.':'Setz dich an den Tisch.','Join':'Mitmachen','At the table':'Am Tisch','Your name':'Dein Name','Name of the next player':'Name der nächsten Person',
+    'What shall we play?':'Was spielen wir?','two players, the others watch':'zu zweit, die anderen schauen zu','words on a shared board, 2 to 4 players':'Wörter auf einem Brett, 2 bis 4',
+    'questions that start a conversation, 2 to 4 players':'Fragen, die ins Reden bringen, 2 bis 4','point at a friend, 2 to 4 players':'zeig auf jemanden, 2 bis 4',
+    'pick a side and guess the table, 2 to 4 players':'wähle eine Seite und rate die anderen, 2 bis 4','one has a different word, 3 to 4 players':'eine Person hat ein anderes Wort, 3 bis 4',
+    'hear a song and place it in time; the phones are the speakers':'Song hören und zeitlich einordnen; die Handys sind die Boxen',
+    'The host starts the game. Heart the ones you would like.':'Der Tisch startet das Spiel. Gib ein Herz, worauf du Lust hast.',
+    'Start one here, or from the table. Heart the ones you would like.':'Hier oder am Tisch starten. Gib ein Herz, worauf du Lust hast.',
+    'Playing on this phone too?':'Noch jemand an diesem Handy?','Add another player here and pass the phone between turns.':'Füge sie hier hinzu und gebt das Handy weiter.',
+    'Add a player on this phone':'Person an diesem Handy hinzufügen','+ Add a player on this phone':'+ Person an diesem Handy hinzufügen',
+    'Pass the phone':'Handy weitergeben','Next up:':'Als Nächstes:','After this:':'Danach:','Remove?':'Entfernen?','A draw':'Unentschieden','Game over':'Spiel vorbei','Your move':'Du bist dran','Waiting for':'Warten auf',
+    'Your turn':'Du bist dran',': read it out and answer':': lies vor und antworte','Up now:':'Jetzt dran:','Next person':'Nächste Person','Skip to the next':'Zur nächsten','Listen, then ask one more thing.':'Hör zu und frag einmal nach.','Deck':'Stapel','Swap card (1 left)':'Karte tauschen (noch 1)',
+    'Who is it?':'Wer ist es?','You pointed. You can change it until the table is done.':'Du hast gezeigt. Ändern geht, bis alle fertig sind.','Tap a name. Nobody sees who you pointed at.':'Tippe auf einen Namen. Niemand sieht deine Wahl.',
+    'Points':'Punkte','How many pick A?':'Wie viele nehmen A?','Pick your side, then guess. The closest guess scores.':'Erst deine Seite, dann raten. Wer am nächsten liegt, punktet.','The table':'Der Tisch','Reveal now':'Jetzt aufdecken','Finish':'Fertig','Next round':'Nächste Runde','Final scores':'Endstand','Back to the games':'Zurück zu den Spielen',
+    'Say one word that fits. Not too clear: the imposter has a close word and should not notice.':'Sag ein passendes Wort. Nicht zu deutlich: Der Imposter hat ein ähnliches und soll es nicht merken.',
+    'Everyone has spoken: vote':'Alle waren dran: abstimmen','Who is the imposter?':'Wer ist der Imposter?','Caught!':'Erwischt!','Got away!':'Entkommen!','The table had':'Der Tisch hatte','The imposter had':'Der Imposter hatte',
+    'Which letter shall the blank be?':'Welcher Buchstabe soll der Joker sein?','Your turn: drag the letters onto the board':'Du bist dran: zieh die Buchstaben aufs Brett','· no word list':'· jedes Wort zählt','Play':'Legen','Take back':'Zurücknehmen','Pass':'Passen','Let it pass':'Gelten lassen','No':'Nein','Take it back':'Zurücknehmen',
+    'Finding a song':'Song wird gesucht','finding stations':'Sender werden gesucht','recording it':'wird aufgenommen','almost there':'gleich geht es los','Try again':'Nochmal versuchen','Play here':'Hier abspielen','Sound: on':'Ton: an','Hear it again':'Nochmal hören','Skip song':'Song überspringen','Where does it go?':'Wohin gehört er?','keeps it':'behält ihn','Not there: it goes back':'Falsch: er geht zurück','See who won':'Wer hat gewonnen?','Next song':'Nächster Song','Play again':'Nochmal spielen','Songs tonight':'Songs heute Abend','Your years:':'Deine Jahre:','none yet':'noch keine','Before':'Vor','or later':'oder später','Between':'Zwischen','Right place:':'Richtig:',
+    'What should the radio play?':'Was soll das Radio spielen?','Cancel':'Abbrechen','Any':'Alles','Deutsch':'Deutsch','Radio:':'Radio:',
+    'Scan to join · same Wi-Fi':'Scannen zum Mitmachen · selbes WLAN','Send the link':'Link senden','Link copied':'Link kopiert','Nobody here yet':'Noch niemand da','Play on this phone':'An diesem Handy mitspielen','End the game':'Spiel beenden','Invite':'Einladen','Copied':'Kopiert','Start':'Start','running ·':'läuft ·','from the next song':'ab dem nächsten Song',
+    'Send the invitation':'Einladung senden','‹ Table':'‹ Tisch','Loading …':'Lädt …','Setting the table …':'Der Tisch wird gedeckt …','Joining the table …':'Verbinde mit dem Tisch …','Close':'Schließen',
+    'No table':'Kein Tisch','This link is not complete':'Der Link ist unvollständig','Scan the code again, or ask for the link once more.':'Scanne den Code erneut oder lass dir den Link nochmal schicken.',
+    'Same Wi-Fi as the table? Mobile data does not work.':'Im selben WLAN wie der Tisch? Mobile Daten gehen nicht.','Is the table phone unlocked, with the page in front?':'Ist das Tisch-Handy entsperrt und die Seite offen?',
+    'The table is gone':'Der Tisch ist weg','The table does not answer: is it still open?':'Der Tisch antwortet nicht. Ist er noch offen?','No direct connection: are you on the same Wi-Fi?':'Keine direkte Verbindung. Selbes WLAN?','Cannot reach the message brokers: is this phone online?':'Keine Verbindung zum Vermittler. Ist das Handy online?',
+    'type a name':'Gib einen Namen ein','the table is full':'Der Tisch ist voll','no song found, try again':'Kein Song gefunden, nochmal versuchen','it is not your turn':'Du bist nicht dran','join first':'Erst mitmachen','talk first, the vote comes next':'Erst reden, dann abstimmen','this round is over':'Die Runde ist vorbei','pick somebody else':'Wähle jemand anderen','nobody at the table yet':'Noch niemand am Tisch','only the first player moves on':'Nur die erste Person geht weiter','only the first player picks the deck':'Nur die erste Person wählt den Stapel','only the first player can start another game':'Nur die erste Person startet ein neues Spiel','the radio helper does not answer':'Das Radio antwortet nicht',
+    'Four in a Row needs two players':'Vier in einer Reihe braucht zwei','Tilewords needs at least two players':'Tilewords braucht mindestens zwei','Tell me more needs at least two players':'Erzähl mehr braucht mindestens zwei','That was the last round.':'Das war die letzte Runde.','Vote: who is the imposter?':'Abstimmen: Wer ist der Imposter?','Everybody passed. Game over':'Alle haben gepasst. Spiel vorbei'
+  };
+  de['Most likely to…']='Wer am ehesten…';de['Would you rather…']='Was wäre dir lieber…';
+  for(var g in games)de[g]=games[g];
+  var rules=[
+    [/^♥ (.+)$/,function(m,n){return '♥ '+(games[n]||n)}],
+    [/^needs (\d+) more ·$/,'noch $1 nötig ·'],[/^(\d+) more players? needed$/,'noch $1 nötig'],[/^(\d+) at the table$/,'$1 am Tisch'],[/^(\d+) at the table\. The host starts the game\.$/,'$1 am Tisch. Der Tisch startet das Spiel.'],
+    [/^Here: (.*)$/,'Da: $1'],[/^Start (.+)$/,function(m,n){return (games[n]||n)+' starten'}],[/^Round (\d+)$/,'Runde $1'],[/^Round (\d+) of (\d+) · (\d+) of (\d+) answered$/,'Runde $1 von $2 · $3 von $4 haben geantwortet'],
+    [/^(.*) · Card (\d+)$/i,'$1 · Karte $2'],[/^(.*) \(you\)$/,'$1 (du)'],[/^(.*) \(watching\)$/,'$1 (schaut zu)'],[/^(\d+) in the bag$/,'$1 im Beutel'],[/^Speaking order: (.*)$/,'Reihenfolge: $1'],[/^Category: (.*)$/i,'Kategorie: $1'],
+    [/^(.*) wins$/,'$1 gewinnt'],[/^(.*) passed$/,'$1 hat gepasst'],[/^(.*) played (.+) for (\d+)$/,'$1 legt $2 für $3'],[/^(.*) left, the game ended\.$/,'$1 ist gegangen, das Spiel ist zu Ende.']
+  ];
+  var lang=function(){return localStorage.lang||((navigator.language||'').indexOf('de')==0?'de':'en')};
+  function word(s){
+    if(lang()!='de')return s;
+    var t=s.trim();if(!t)return s;
+    var out=Object.prototype.hasOwnProperty.call(de,t)?de[t]:null;
+    for(var i=0;out===null&&i<rules.length;i++)if(rules[i][0].test(t))out=t.replace(rules[i][0],rules[i][1]);
+    return out===null?s:s.replace(t,function(){return out});
+  }
+  function node(n){
+    if(n.nodeType==3){
+      var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest('[data-own]'))return;
+      if(n.nodeValue!==n._shown)n._en=n.nodeValue;   // the page wrote something new here
+      var w=word(n._en);n._shown=w;if(n.nodeValue!==w)n.nodeValue=w;
+    }else if(n.nodeType==1){
+      if(n.placeholder!==undefined&&n.placeholder){if(n._ph===undefined)n._ph=n.placeholder;var v=word(n._ph);if(n.placeholder!==v)n.placeholder=v}
+      for(var c=n.firstChild;c;c=c.nextSibling)node(c);
+    }
+  }
+  window.i18n=function(){document.documentElement.lang=lang();node(document.body)};
+  new MutationObserver(function(all){all.forEach(function(m){if(m.type=='characterData')node(m.target);else m.addedNodes.forEach(node)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  window.i18n();
+})();

@@ -25,6 +25,7 @@ and drops what only the hardware needed. The rule of thumb: **it should look lik
 | Waiting | a status line above the bar | a line or card where the result will appear | there is no bar |
 | Being connected | the device is the table | must be shown: joining, table gone, **Try again** | two phones and a network can fail |
 | Links | none | a link invites to the table (`#join`) or opens one game (`#play`) | the reason to be on the web |
+| Language | the system's | EN / DE at the top right, beside **i**; on the table's phone also the questions' language | each phone reads its own |
 | Help | the app's menu | the **i** at the top right: a sheet, never a new tab | a background tab may stop the table |
 | Keyboard | full Tab navigation, focus ring | the browser's | it already works |
 | Dark mode | the system inverts | not yet | open |

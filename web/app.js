@@ -47,17 +47,32 @@ function gameLinks(doc, invite) {
   new MutationObserver(add).observe(doc.body, { childList: true, subtree: true });
   add();
 }
+const chosen = document.getElementById('lang');
+chosen.value = localStorage.lang || ((navigator.language || '').startsWith('de') ? 'de' : 'en');
+localStorage.lang = chosen.value;
+chosen.onchange = () => {
+  localStorage.lang = chosen.value;
+  window.i18n();
+  for (const f of frames.children) f.contentWindow.i18n?.();
+  about.querySelectorAll('[lang]').forEach(e => e.classList.toggle('on', e.lang === chosen.value));
+};
 // how it works, and privacy: a sheet on this page, so the table's tab never goes to the background for it
 const about = document.getElementById('about');
+const showAbout = () => about.querySelectorAll('[lang]').forEach(e => e.classList.toggle('on', e.lang === chosen.value));
 document.getElementById('i').onclick = async () => {
   about.hidden = false;
   const box = document.getElementById('privacy');
   if (!box.childElementCount) {
     const page = new DOMParser().parseFromString(await load('privacy.html'), 'text/html');
-    page.querySelector('h1').outerHTML = '<h2>Privacy</h2>';
-    box.append(...page.body.children);
+    for (const part of page.body.querySelectorAll('div[lang]')) {
+      part.querySelector('h1')?.remove();
+      part.insertAdjacentHTML('afterbegin', `<h2>${part.lang === 'de' ? 'Datenschutz' : 'Privacy'}</h2>`);
+      box.append(part);
+    }
+    showAbout();
   }
 };
+showAbout();
 document.getElementById('close').onclick = () => { about.hidden = true; };
 // every dead end looks the same: what happened, what to check, and one button
 function fail(why) {
@@ -74,7 +89,7 @@ async function guest() {
   note.textContent = 'Joining the table …';
   const send = await peer.join(room, () => fail('the table is gone'));
   note.remove();
-  const extra = play && await quickScript({ host: false }), tidy = await load('tidy.js');
+  const extra = play && await quickScript({ host: false }), tidy = await load('tidy.js') + await load('i18n.js');
   frame(text(await send('GET', '/')), send, f => { script(f.contentDocument, tidy); if (extra) script(f.contentDocument, extra); });
 }
 
@@ -95,7 +110,9 @@ async function hostSide() {
   const qr = table.qr(url);
   note.remove();
   let player = null;
+  const words = await load('i18n.js');
   const screen = frame(hostHtml.replace('/*KINDS*/', kinds), local, f => {
+    script(f.contentDocument, words);
     f.contentDocument.addEventListener('click', e => {
       const a = e.target.closest('a[href="/"]');
       if (!a) return;
@@ -110,7 +127,7 @@ async function hostSide() {
   back.onclick = () => show(false);
   async function show(playing) {
     if (playing && !player) {
-      const extra = play ? await quickScript({ host: true, url, qr }) : '', tidy = await load('tidy.js');
+      const extra = play ? await quickScript({ host: true, url, qr }) : '', tidy = await load('tidy.js') + await load('i18n.js');
       player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, tidy); script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); });
     }
     screen.hidden = playing; if (player) player.hidden = !playing; back.hidden = !playing;
