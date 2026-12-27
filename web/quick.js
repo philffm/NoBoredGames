@@ -21,11 +21,11 @@
       else navigator.clipboard.writeText(Q.url).then(done,function(){prompt('The invitation',Q.url)});
     };
     go=document.createElement('button');
-    go.onclick=function(){
-      var l=Q.game=='backspin'?(localStorage.kind||'any'):(localStorage.lang||'en');
+    var run=function(l){
       fetch('/api/kstart',{method:'POST',body:'game='+Q.game+'&lang='+l+'&deck=4'})
         .then(function(r){return r.json()}).then(function(r){if(r.error)who.textContent=r.error});
     };
+    go.onclick=function(){if(Q.game=='backspin')pickKind(run);else run(localStorage.lang||'en')};
     box.insertBefore(c,who);box.appendChild(send);box.appendChild(go);
   }
   var main=document.querySelector('main')||document.body;main.parentNode.insertBefore(box,main);

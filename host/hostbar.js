@@ -25,7 +25,7 @@
       var heart=row.querySelector('button.heart'),m=heart&&/like\('(\w+)'\)/.exec(heart.getAttribute('onclick')||'');
       if(!m||row.querySelector('.go'))return;
       var b=document.createElement('button');b.className='go';b.textContent='Start';b.style.marginLeft='8px';
-      b.onclick=function(){start(m[1],m[1]=='backspin'?sel.value:lang.value,'')};
+      b.onclick=function(){if(m[1]!='backspin')return start(m[1],lang.value,'');pickKind(function(k){sel.value=k;start(m[1],k,'')})};
       row.appendChild(b);
     });
     document.querySelectorAll('small').forEach(function(s){if(s.textContent.indexOf('The host starts the game')==0)s.textContent='Start one here, or from the table. Heart the ones you would like.'});
@@ -33,6 +33,6 @@
   new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
   setInterval(function(){
     var lobby=!!document.querySelector('.g'),spin=window.S&&S.game=='backspin';
-    bar.querySelector('.l').hidden=!lobby;bar.querySelector('.r').hidden=!(lobby||spin);bar.style.display=lobby||spin?'flex':'none';
+    bar.querySelector('.l').hidden=!lobby;bar.querySelector('.r').hidden=!spin;bar.style.display=lobby||spin?'flex':'none';
   },500);
 })();

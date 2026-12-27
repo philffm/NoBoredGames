@@ -21,7 +21,7 @@ select{font:inherit;padding:6px}
 <p><b>At the table</b><br><span id="who">nobody yet</span></p>
 <a class="btn wide on" href="/">Play on this phone</a>
 <p>Language: <select id="lang"><option value="en">English</option><option value="de">Deutsch</option></select></p>
-<p>Backspin radio: <select id="kind"></select><small id="note"></small></p>
+<p id="radio" hidden>Backspin radio: <select id="kind"></select><small id="note"></small></p>
 <div id="games"></div>
 <p id="err"></p>
 <button class="wide" id="end" hidden onclick="start('none')">End the game</button>
@@ -38,8 +38,9 @@ function draw(){
   GAMES.forEach(function(g){h+='<div class="row"><span>'+g[1]+(GAME==g[0]?' · running':'')+'</span><button '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
   if(h!=LIST)el('games').innerHTML=LIST=h;
   el('end').hidden=GAME=='none';
+  el('radio').hidden=GAME!='backspin';
 }
-function start(g){post(g,g=='backspin'?el('kind').value:lang.value)}
+function start(g){if(g!='backspin')return post(g,lang.value);pickKind(function(k){el('kind').value=k;post(g,k)})}
 function post(g,l){
   el('err').textContent='';
   fetch('/api/kstart',{method:'POST',body:'game='+g+'&lang='+l+'&deck=4'})
