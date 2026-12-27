@@ -3,7 +3,7 @@
 The games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) as an Android and iOS app.
 One phone is the table; everybody else scans the code and plays in their browser. No server on the internet, no accounts.
 
-Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter.
+Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, and on Android Backspin.
 
 ## Build
 
@@ -24,8 +24,8 @@ Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather,
 
 **Not in this version**
 
-- **Backspin.** It needs the radio helper (shell and Lua scripts, curl) that records stations on the Kindle. It has to be
-  rewritten in Kotlin and Swift. The players' page still lists it; starting it answers that there is no radio helper.
+- **Backspin on iOS.** The radio (finding a song a station is playing, its year, the recording) is `Radio.java`; there is no
+  Swift version yet. On Android it uses the Wi-Fi or mobile data of the host phone, about 0.5 MB a song.
 - **The single-player games** (FreeCell, Mahjong, Sudoku, Nonogram, Lights Out, ...). They are Palm OS programs and would
   have to be written again.
 - **Word check in Tilewords.** No word list is shipped, so every word counts.

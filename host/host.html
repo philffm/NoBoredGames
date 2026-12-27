@@ -21,22 +21,28 @@ select{font:inherit;padding:6px}
 <p><b>At the table</b><br><span id="who">nobody yet</span></p>
 <a class="btn wide on" href="/">Play on this phone</a>
 <p>Language: <select id="lang"><option value="en">English</option><option value="de">Deutsch</option></select></p>
+<p>Backspin radio: <select id="kind"></select></p>
 <div id="games"></div>
 <p id="err"></p>
 <button class="wide" id="end" hidden onclick="start('none')">End the game</button>
 <script>
-var GAMES=[['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3]];
+var GAMES=[['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3],['backspin','Backspin',1]];
 var N=0,GAME='none',DRAWN='';
 var lang=document.getElementById('lang');lang.value=localStorage.lang||'en';lang.onchange=function(){localStorage.lang=lang.value};
 function el(i){return document.getElementById(i)}
+var KINDS=[['any','Any'],['70s','70s'],['80s','80s'],['90s','90s'],['00s','00s'],['10s','10s'],['rock','Rock'],['pop','Pop'],['hiphop','Hip-Hop'],['schlager','Schlager'],['de','Deutsch'],['en','English'],['fr','Français'],['es','Español']];
+KINDS.forEach(function(k){var o=document.createElement('option');o.value=k[0];o.textContent=k[1];el('kind').appendChild(o)});
+el('kind').value=localStorage.kind||'any';
+el('kind').onchange=function(){localStorage.kind=this.value;if(GAME=='backspin')post('backspin','to-'+this.value)};
 function draw(){
   var h='';
   GAMES.forEach(function(g){h+='<div class="row"><span>'+g[1]+(GAME==g[0]?' · running':'')+'</span><button '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
   el('games').innerHTML=h;el('end').hidden=GAME=='none';
 }
-function start(g){
+function start(g){post(g,g=='backspin'?el('kind').value:lang.value)}
+function post(g,l){
   el('err').textContent='';
-  fetch('/api/kstart',{method:'POST',body:'game='+g+'&lang='+lang.value+'&deck=4'})
+  fetch('/api/kstart',{method:'POST',body:'game='+g+'&lang='+l+'&deck=4'})
     .then(function(r){return r.json()}).then(function(r){el('err').textContent=r.error||''})
     .catch(function(){el('err').textContent='The table does not answer.'});
 }

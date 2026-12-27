@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
     private static final String LOCAL = "http://127.0.0.1:8765/";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Process server;
+    private Radio radio;
     private WebView web;
     private boolean onHost = true;
     private String url = "", qr = "";
@@ -51,17 +52,32 @@ public class MainActivity extends Activity {
         root.addView(web);
         setContentView(root);
         startServer();
+        startRadio();
         showHost();
         tick();
     }
 
     private void startServer() {
+        radioDir().mkdirs();
         try {
             String bin = getApplicationInfo().nativeLibraryDir + "/libgames.so";
-            server = new ProcessBuilder(bin, "8765", "out=" + new File(getFilesDir(), "table"))
+            server = new ProcessBuilder(bin, "8765", "out=" + new File(getFilesDir(), "table"),
+                    "radio=" + radioDir(), "clip=" + clip())
                     .redirectErrorStream(true).redirectOutput(new File(getFilesDir(), "log")).start();
         } catch (IOException e) {
             server = null;
+        }
+    }
+
+    private File radioDir() { return new File(getFilesDir(), "radio"); }
+    private File clip() { return new File(getCacheDir(), "backspin-clip.mp3"); }
+
+    private void startRadio() {   // Backspin's radio; the server asks it through files in radioDir()
+        try (InputStream in = getAssets().open("stations.txt")) {
+            radio = new Radio(radioDir(), clip(), new String(read(in), "UTF-8"));
+            radio.start();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -123,6 +139,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        if (radio != null) radio.stop();
         if (server != null) server.destroy();
         super.onDestroy();
     }

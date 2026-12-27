@@ -1,0 +1,45 @@
+pop|https://stream.srg-ssr.ch/m/rsp/mp3_128|Radio Swiss Pop
+pop|https://stream.srg-ssr.ch/m/drs3/mp3_128|SRF 3
+|https://stream.srg-ssr.ch/m/couleur3/mp3_128|Couleur 3
+pop|https://stream.srg-ssr.ch/m/rr/mp3_128|Radio Rumantsch
+|https://wdr-cosmo-live.icecastssl.wdr.de/wdr/cosmo/live/mp3/128/stream.mp3|COSMO
+en|https://stream.radioparadise.com/mp3-128|Radio Paradise
+rock en|https://stream.radioparadise.com/rock-128|Radio Paradise Rock
+en|https://stream.radioparadise.com/mellow-128|Radio Paradise Mellow
+80s en|https://ice1.somafm.com/u80s-128-mp3|SomaFM Underground 80s
+70s en|https://ice1.somafm.com/seventies-128-mp3|SomaFM Left Coast 70s
+70s en|https://ice1.somafm.com/7soul-128-mp3|SomaFM Seven Inch Soul
+pop en|https://ice1.somafm.com/indiepop-128-mp3|SomaFM Indie Pop Rocks
+pop en|https://ice1.somafm.com/poptron-128-mp3|SomaFM PopTron
+en|https://ice1.somafm.com/folkfwd-128-mp3|SomaFM Folk Forward
+en|https://ice1.somafm.com/digitalis-128-mp3|SomaFM Digitalis
+en|https://ice1.somafm.com/thetrip-128-mp3|SomaFM The Trip
+fr|https://stream.srg-ssr.ch/srgssr/option-musique/mp3/128|RTS Option Musique
+fr|https://chantefrance.ice.infomaniak.ch/chantefrance-128.mp3|Chante France
+fr|https://chantefrance70s.ice.infomaniak.ch/chantefrance70s-128.mp3|Chante France 70s
+fr|http://radiocaroline.ice.infomaniak.ch/radiocaroline-128.mp3|Radio Caroline
+fr|https://live.4uradios.com/4ufrench.mp3|4U French 80s
+de schlager|http://icepool.silvacast.com/RADIOPALOMA.mp3|Radio Paloma
+de schlager|https://webstream.schlagerparadies.de/schlager30842|Schlagerparadies
+de schlager|https://schlager-oldies-high.rautemusik.fm/|Schlager Oldies
+de hiphop|http://stream.laut.fm/deutschrap|laut.fm Deutschrap
+de hiphop|https://deutschrap-high.rautemusik.fm/|rm.fm Deutschrap
+es|http://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3|Cadena Dial
+es|https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3|LOS40 Classic
+es|http://20103.live.streamtheworld.com/LOS40_SC|LOS40
+es|http://streaming5.elitecomunicacion.es:8082/live.mp3|Chocolate FM
+hiphop|http://stream.laut.fm/1000hiphop|laut.fm 1000 Hip-Hop
+hiphop|https://hiphop.stream.laut.fm/hiphop|laut.fm Hip-Hop
+hiphop|https://ice1.somafm.com/fluid-128-mp3|SomaFM Fluid
+de schlager|https://dispatcher.rndfnk.com/hr/hr4/nordhessen/high|hr4
+de schlager|https://liveradio.swr.de/sw890cl/swr4bw/|SWR4 Baden-Württemberg
+de schlager|http://liveradio.sr.de/sr/sr3/mp3/128/stream.mp3|SR3 Saarlandwelle
+de schlager|https://stream.laut.fm/schlagerpop24|SchlagerPop24
+de schlager|https://best-of-schlager-high.rautemusik.fm/|rm.fm Best of Schlager
+de schlager|https://radiovm1.fluidstream.eu/radiovm1.mp3|Radio VM1
+de schlager|http://play.radio-heimatmelodie.de/;|Radio Heimatmelodie
+de schlager|https://stream.laut.fm/alles-volksmusik|laut.fm Alles Volksmusik
+de|https://stream.rockantenne.de/deutschrock/stream/mp3|Rock Antenne Deutschrock
+de|https://0n-deutschrock.radionetz.de/0n-deutschrock.mp3|0N Deutsch Rock
+de|https://stream.laut.fm/krautland|laut.fm Krautland
+de hiphop|https://deutschrap-classic-high.rautemusik.fm/|rm.fm Deutschrap Classic

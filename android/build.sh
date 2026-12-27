@@ -6,7 +6,8 @@ cd "$(dirname "$0")"
 SDK=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 BT=$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)
 JAR=$SDK/platforms/android-35/android.jar
-rm -rf build && mkdir -p build/classes build/dex build/lib/arm64-v8a
+rm -rf build && mkdir -p build/classes build/dex build/lib/arm64-v8a build/assets
+cp ../core/stations.txt build/assets/
 FLAGS="-target aarch64-linux-musl -Os -static -s -DHOST_EXECUTABLE"
 BUILD='zig cc $FLAGS -Dmain=games_main -include android.h -c games.c -o games.o && zig cc $FLAGS -c host.c -o host.o && zig cc $FLAGS -c qrcodegen.c -o qrcodegen.o && zig cc $FLAGS games.o host.o qrcodegen.o -o libgames.so'
 if command -v zig > /dev/null; then
@@ -18,7 +19,7 @@ else
     > build/lib/arm64-v8a/libgames.so
 fi
 [ -s build/lib/arm64-v8a/libgames.so ]
-"$BT/aapt2" link $AAPT_EXTRA -o build/base.apk --manifest AndroidManifest.xml -I "$JAR" -A ../host
+"$BT/aapt2" link $AAPT_EXTRA -o build/base.apk --manifest AndroidManifest.xml -I "$JAR" -A ../host -A build/assets
 javac -nowarn --release 11 -classpath "$JAR" -d build/classes $(find src -name '*.java')
 "$BT/d8" --min-api 26 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q ../base.apk classes.dex)
