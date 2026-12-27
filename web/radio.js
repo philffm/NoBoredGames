@@ -76,6 +76,13 @@ function join(parts) {
   return all;
 }
 
+// The same song written two ways is still the same song: only the first artist, no "the", no accents or punctuation.
+export function songKey(artist, title) {
+  const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return simple(plain(artist).replace(/ *([,&;\/]| x | vs\.? | feat\.? | ft\.? | and | und ).*/, '').replace(/^the /, '')) + '|' + simple(bare(plain(title)));
+}
+const REST = 120000;   // a station is left alone this long after giving a song, unless there is no other
+
 const years = new Map();
 async function yearOf(artist, title) {
   const key = (artist + '|' + title).toLowerCase();
@@ -107,7 +114,10 @@ async function yearOf(artist, title) {
 export function startRadio(table, stationList, note) {
   const stations = stationList.split('\n').map(l => l.split('|')).filter(f => f.length >= 3)
     .map(([kinds, url, name]) => ({ kinds, url: url.replace(/^http:/, 'https:'), name }));
-  const played = [];
+  let played = [];
+  try { played = JSON.parse(localStorage.played || '[]'); } catch (e) { /* no memory, then */ }   // survives a reload
+  const taken = new Set(), used = new Map();   // songs a search is recording right now; station -> when it gave one
+  const had = k => taken.has(k) || played.includes(k);
   let queue = [], kind = 'any', maker = null, filler = null;
   const put = (n, s) => table.write('/g/Backspin/' + n, new TextEncoder().encode(s + '\n'));
   // the server reads Windows-1252, as on the Kindle
@@ -132,7 +142,8 @@ export function startRadio(table, stationList, note) {
         .map(s => ({ kinds: tag, url: s.url_resolved, name: clean(s.name) }));
       list = list.slice(0, decade ? 8 : 24).concat(shuffle(more).slice(0, 16));
     }
-    return list;
+    const resting = s => Date.now() - (used.get(s.name) || 0) < REST;
+    return list.filter(s => !resting(s)).concat(list.filter(resting));
   }
 
   /** A round from what one of the stations plays now: {found, station, bytes}, or null. */
@@ -146,13 +157,17 @@ export function startRadio(table, stationList, note) {
       for (let i = 0; i < batch.length; i++) {
         const st = batch[i], s = songs[i];
         if (!s || s.artist.toLowerCase() === st.name.toLowerCase()) continue;
-        const key = (s.artist + '|' + s.title).toLowerCase();
-        if (played.includes(key)) continue;
+        const key = songKey(s.artist, s.title);
+        if (had(key)) continue;
         const found = await yearOf(s.artist, s.title);
         check(signal);
         if (!found) continue;
         if (/^\d0s$/.test(k)) { let y = parseInt(k, 10); y += y < 30 ? 2000 : 1900; if (found.year < y || found.year >= y + 10) continue; }
-        let out = false;
+        const keys = [key, songKey(found.artist, found.title)];
+        if (keys.some(had)) continue;   // looked again: the other search may have taken it meanwhile
+        keys.forEach(x => taken.add(x));
+        let out = false, kept = false;
+        try {
         if (live) status('busy recording it');
         const clip = await record(st.url, LIVE, signal, live ? (parts, size) => {   // start now, record on
           if (!out && size > FIRST * 16000) { out = true; table.write('/g/Backspin/round.more', new Uint8Array(0)); table.write('clip', join(parts)); publish({ found, station: st.name }); }
@@ -161,8 +176,12 @@ export function startRadio(table, stationList, note) {
         table.remove('/g/Backspin/round.more');
         check(signal);
         if (clip.size < 100000 && !out) continue;
-        played.push(key); if (played.length > 200) played.shift();
+        kept = true;
+        played = played.concat([...new Set(keys)]).slice(-400);
+        try { localStorage.played = JSON.stringify(played); } catch (e) { /* private mode */ }
+        used.set(st.name, Date.now());
         return { found, station: st.name, bytes: join(clip.parts), published: out };
+        } finally { keys.forEach(x => taken.delete(x)); if (!kept && out) { played = played.concat(keys); } }
       }
     }
     if (live) status('error: no song found, try again');
