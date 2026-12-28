@@ -9,7 +9,7 @@
     '#hostbar select{font:inherit;padding:6px;min-height:44px}#hostbar small:empty{display:none}.hosted button.heart,.hosted .next:not(:has(b)){display:none}.g button.go{margin-left:8px}';
   document.head.appendChild(css);
   var bar=document.createElement('div');bar.id='hostbar';
-  bar.innerHTML='<button class="back" aria-label="Table"><span class="chev" aria-hidden="true"></span><span class="word">Table</span></button><label class="r" hidden>Radio: <select></select></label><small></small>';
+  bar.innerHTML='<button class="back" aria-label="Table"><span class="chev" aria-hidden="true"></span><span class="word">Table & code</span></button><label class="r" hidden>Radio: <select></select></label><small></small>';
   bar.querySelector('.back').onclick=function(){parent.showTable&&parent.showTable()};
   var sel=bar.querySelector('.r select'),note=bar.querySelector('small');
   kindSelect(sel);

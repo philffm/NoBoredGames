@@ -149,7 +149,9 @@ async function hostSide() {
   const screen = frame(hostHtml.replace('/*KINDS*/', kinds), local, f => {
     script(f.contentDocument, words);
     if (play) show(true);
-    setInterval(() => f.contentWindow.update && f.contentWindow.update({ url, qr, table: table.read('/g/table') || '' }), 1000);
+    // here: somebody on this device sits at the table (the players' page knows its own names)
+    const here = () => { const w = player && player.contentWindow; return !!(w && w.LP && w.S && w.S.players && w.S.players.some(p => w.LP.some(l => l.name === p.name))); };
+    setInterval(() => f.contentWindow.update && f.contentWindow.update({ url, qr, table: table.read('/g/table') || '', here: here() }), 1000);
   }, 'table');
   window.showTable = () => show(false);
   document.addEventListener('keydown', e => {   // focus on the outer page: hand the key on to the table's screen

@@ -74,9 +74,9 @@ awake, sly), the logo's letters and one icon per game. It writes `web/pixels.js`
 repository, `apps/Games/pixelart.h`. No font is downloaded.
 
 - **The face tells the state of the table:** bored while nobody is there, awake when somebody comes.
-- **Start screen:** two ways to play side by side (one device, own phones), the games underneath, one accent button at
-  the bottom right. The code has its own screen, only for own phones.
-- **Computer:** one centred column, the games four across. Keys: arrows or 1 to 7 choose a game, Enter starts it, I
+- **Start screen:** the code first, because playing together is the point; the games underneath; one accent button at the
+  bottom right. **Start now** also works with nobody there (this device), and others can scan in later.
+- **Computer:** the code on the left, the games two across on the right. Keys: arrows or 1 to 7 choose a game, Enter starts it, I
   invites; in Four in a Row 1 to 7 drop into a column. Focus is always visible.
 - **Phones:** the system's own look (above), with the same pixels.
 - **Movement:** a blink, the logo's cursor, an icon that hops under the mouse; none with "reduce motion", and none on e-ink.
