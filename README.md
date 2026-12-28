@@ -3,7 +3,7 @@
 Multiplayer party games for one table: one phone is the table, everybody else joins by scanning its code. No accounts,
 and nothing to install for the guests.
 
-**Play in the browser: https://philffm.github.io/fun-tabletop/**
+**Play in the browser: https://philffm.github.io/NoBoredGames/**
 
 This is the games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) without the Kindle, in the
 browser.
@@ -12,8 +12,8 @@ Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather,
 
 ## Links
 
-- `…/fun-tabletop/` sets up a table for all games.
-- `…/fun-tabletop/#play=tilewords` sets up a table for one game, with the invitation and a Start button (`fourrow`,
+- `…/NoBoredGames/` sets up a table for all games.
+- `…/NoBoredGames/#play=tilewords` sets up a table for one game, with the invitation and a Start button (`fourrow`,
   `tilewords`, `talk`, `likely`, `rather`, `spy`, `backspin`).
 - `…#join=<secret>&play=tilewords` brings others to a table that is already open, for that game: the **Invite** button
   next to each game sends it.

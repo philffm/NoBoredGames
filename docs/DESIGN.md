@@ -34,7 +34,7 @@ there counts as iOS) and sets `data-os` on `<html>`. `app.js` copies it into the
 `html[data-os=ios]` and `html[data-os=android]`; the screens themselves keep the Palm look. The players' page is the
 Kindle's, so it gets its look from outside, as it gets its German.
 
-To see a look on a computer: `…/fun-tabletop/?os=ios`, `?os=android` or `?os=desktop`.
+To see a look on a computer: `…/NoBoredGames/?os=ios`, `?os=android` or `?os=desktop`.
 
 ## Where the web differs from the Kindle, and why
 
