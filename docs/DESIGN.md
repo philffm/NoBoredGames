@@ -55,8 +55,7 @@ To see a look on a computer: `…/NoBoredGames/?os=ios`, `?os=android` or `?os=d
 
 ## Words
 
-**Table** (the host's phone and its game), **Invite** (every way of sending the link: the button under the code, the
-one beside each game, the one on a one-game link), **Start**, **End the game**, **How to play**, **Try again**.
+**Table** (the host's phone and its game), **Invite** (every way of sending the link: the button under the code, the one on a one-game link), **Start**, **End the game**, **How to play**, **Try again**.
 
 ## Check a new screen
 
@@ -76,7 +75,7 @@ repository, `apps/Games/pixelart.h`. No font is downloaded.
 
 - **The face tells the state of the table:** bored while nobody is there, awake when somebody comes.
 - **Computer:** two halves, the table on the left, the games as cards on the right. Keys: arrows or 1 to 7 choose a game,
-  Enter starts it, I invites, P plays on this computer; in Four in a Row 1 to 7 drop into a column. Focus is always visible.
+  Enter starts it, I invites; in Four in a Row 1 to 7 drop into a column. Focus is always visible.
 - **Phones:** the system's own look (above), with the same pixels.
 - **Movement:** a blink, the logo's cursor, an icon that hops under the mouse; none with "reduce motion", and none on e-ink.
 
