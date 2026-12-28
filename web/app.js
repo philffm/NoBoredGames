@@ -81,6 +81,23 @@ document.getElementById('i').onclick = async () => {
 };
 showAbout();
 document.getElementById('close').onclick = () => { about.hidden = true; };
+// installable: Chrome hands over its own question, an iPhone only has the share menu. Nothing to offer once installed.
+const install = document.getElementById('install'), how = document.getElementById('installhow');
+let ask = null;
+function offerInstall() {
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = document.documentElement.dataset.os === 'ios', de = chosen.value === 'de';
+  install.hidden = installed || !(ask || ios);
+  install.textContent = de ? 'Als App installieren' : 'Install as an app';
+  how.hidden = true;
+  how.textContent = de ? 'In Safari: Teilen, dann „Zum Home-Bildschirm“.' : 'In Safari: Share, then “Add to Home Screen”.';
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; offerInstall(); });
+addEventListener('appinstalled', () => { ask = null; install.hidden = true; });
+install.onclick = async () => {
+  if (!ask) { how.hidden = false; return; }
+  const question = ask; ask = null; await question.prompt(); offerInstall();
+};
+document.getElementById('i').addEventListener('click', offerInstall);
 // the data view: what the radio did with each station, refreshed while the sheet is open
 const shown = document.getElementById('data'), dataButton = document.getElementById('databtn');
 const dataText = () => trace.length ? trace.map(e => `${e.at}  ${e.station}\n  ${e.song || '-'}\n  ${e.what}` +
