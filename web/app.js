@@ -1,7 +1,7 @@
 // One page for both sides: without #join it is the table, with it a guest. The host screen and the players' page are
 // the ones the Kindle uses, each in a frame whose fetch goes to the table instead of a server.
 import { startTable } from './table.js';
-import { startRadio } from './radio.js';
+import { startRadio, trace, watchData } from './radio.js';
 import * as peer from './peer.js';
 
 const params = new URLSearchParams(location.hash.slice(1));
@@ -81,6 +81,14 @@ document.getElementById('i').onclick = async () => {
 };
 showAbout();
 document.getElementById('close').onclick = () => { about.hidden = true; };
+// the data view: what the radio did with each station, refreshed while the sheet is open
+const shown = document.getElementById('data'), dataButton = document.getElementById('databtn');
+const dataText = () => trace.length ? trace.map(e => `${e.at}  ${e.station}\n  ${e.song || '-'}\n  ${e.what}` +
+  (e.gaps ? `\n  gaps ${e.gaps.join(' ')}\n  side ${e.side.join(' ')}` : '')).join('\n\n') : 'Nothing yet: start a Backspin round.';
+function showData(on) { localStorage.data = on ? '1' : ''; watchData(on); shown.hidden = !on; dataButton.setAttribute('aria-pressed', String(on)); shown.textContent = on ? dataText() : ''; }
+dataButton.onclick = () => showData(shown.hidden);
+showData(localStorage.data === '1');
+setInterval(() => { if (!about.hidden && !shown.hidden) shown.textContent = dataText(); }, 1000);
 // every dead end looks the same: what happened, what to check, and one button
 function fail(why) {
   const broken = /key|atob|encoded|decrypt/i.test(why);

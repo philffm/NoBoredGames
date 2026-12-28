@@ -12,7 +12,7 @@ else
     "d=\$(mktemp -d); cd \$d && tar xf - 2>/dev/null; zig() { ~/zigenv/bin/python -m ziglang \"\$@\"; }; $BUILD >&2 && cat games.wasm" > web/dist/games.wasm
 fi
 [ -s web/dist/games.wasm ]
-cp web/index.html web/app.js web/table.js web/wasi.js web/radio.js web/peer.js web/mqtt.js web/config.js web/quick.js web/tidy.js web/i18n.js web/pixels.js web/icon.svg web/icon.png web/share.png web/look.css web/privacy.html web/dist/
+cp web/index.html web/app.js web/table.js web/wasi.js web/radio.js web/talk.js web/peer.js web/mqtt.js web/config.js web/quick.js web/tidy.js web/i18n.js web/pixels.js web/icon.svg web/icon.png web/share.png web/look.css web/privacy.html web/dist/
 mkdir -p web/dist/anim && cp web/anim/*.svg web/dist/anim/
 cp host/host.html host/kinds.js host/hostbar.js core/stations.txt web/dist/
 # the bigger station list takes a few minutes: at deployment (STATIONS=1), not on every local build

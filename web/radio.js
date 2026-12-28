@@ -1,3 +1,4 @@
+import { measure } from './talk.js';
 // Backspin's radio in the browser, over the host's own connection. Only stations a web page may read (CORS, https):
 // those that answer the metadata request, and laut.fm through its own interface. It talks to the server through the
 // same files as on the Kindle.
@@ -22,6 +23,16 @@ function song(artist, title) {
   if (/^(unknown|various)/.test(x) || x === 'artist' || /^track\s*\d*$|^(unknown|untitled|no title)|^title$|listener/.test(y) || x.includes('commercial')) return null;
   return simple(a) && simple(t) ? { artist: clean(a), title: clean(t) } : null;
 }
+// The data view (info screen): the last stations looked at and what became of each. Kept in memory only, never sent.
+export const trace = [];
+let data = false;
+export function watchData(on) { data = on; }
+function note_(station, song, what) {
+  const e = { at: new Date().toTimeString().slice(0, 8), station, song, what, gaps: null, side: null };
+  trace.unshift(e); if (trace.length > 40) trace.pop();
+  return e;
+}
+
 function laut(url) { const m = /laut\.fm\/([a-z0-9_-]+)/i.exec(url); return m && m[1]; }
 
 async function nowPlaying(st) {
@@ -161,13 +172,13 @@ export function startRadio(table, stationList, moreList, note) {
       check(signal);
       for (let i = 0; i < batch.length; i++) {
         const st = batch[i], s = songs[i];
-        if (!s || s.artist.toLowerCase() === st.name.toLowerCase()) continue;
-        const key = songKey(s.artist, s.title);
-        if (had(key)) continue;
+        if (!s || s.artist.toLowerCase() === st.name.toLowerCase()) { note_(st.name, '', 'no song title to read'); continue; }
+        const key = songKey(s.artist, s.title), named = s.artist + ' - ' + s.title;
+        if (had(key)) { note_(st.name, named, 'played already'); continue; }
         const found = await yearOf(s.artist, s.title);
         check(signal);
-        if (!found) continue;
-        if (/^\d0s$/.test(k)) { let y = parseInt(k, 10); y += y < 30 ? 2000 : 1900; if (found.year < y || found.year >= y + 10) continue; }
+        if (!found) { note_(st.name, named, 'no year found'); continue; }
+        if (/^\d0s$/.test(k)) { let y = parseInt(k, 10); y += y < 30 ? 2000 : 1900; if (found.year < y || found.year >= y + 10) { note_(st.name, named, 'other decade: ' + found.year); continue; } }
         const keys = [key, songKey(found.artist, found.title)];
         if (keys.some(had)) continue;   // looked again: the other search may have taken it meanwhile
         keys.forEach(x => taken.add(x));
@@ -180,8 +191,10 @@ export function startRadio(table, stationList, moreList, note) {
         } : null);
         table.remove('/g/Backspin/round.more');
         check(signal);
-        if (clip.size < 100000 && !out) continue;
+        if (clip.size < 100000 && !out) { note_(st.name, named, 'recording too short: ' + clip.size + ' bytes'); continue; }
         kept = true;
+        const entry = note_(st.name, named, (live ? 'played, ' : 'waiting as next, ') + found.year + ', ' + Math.round(clip.size / 1024) + ' KB');
+        if (data) measure(join(clip.parts)).then(m => Object.assign(entry, m), () => { entry.what += ', cannot be read'; });
         played = played.concat([...new Set(keys)]).slice(-400);
         try { localStorage.played = JSON.stringify(played); } catch (e) { /* private mode */ }
         used.set(st.name, Date.now());
