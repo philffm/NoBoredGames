@@ -1,4 +1,4 @@
-# How Fun Tabletop works
+# How NoBoredGames works
 
 One phone is the table. It runs the whole game; the web server only hands out files.
 

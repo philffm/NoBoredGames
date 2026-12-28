@@ -1,12 +1,12 @@
 # Design: the phone's own look, the same rules everywhere
 
-Fun Tabletop comes from Pocket Pumpkin, whose screens follow Palm OS on an e-ink Kindle. In the browser each phone
+NoBoredGames comes from Pocket Pumpkin, whose screens follow Palm OS on an e-ink Kindle. In the browser each phone
 gets the look its owner already knows: **iPhone and iPad look like iOS, Android phones like Material 3, a computer keeps
-the Palm look.** What makes it Fun Tabletop stays the same in all three.
+the Palm look.** What makes it NoBoredGames stays the same in all three.
 
 ## The same in every look
 
-- Black on white. No other colour except one accent, the pumpkin (`#c2562f`), for whose turn it is, always with words too.
+- Black on white. No other colour except one accent, the pumpkin (`#b4461c`), for whose turn it is, always with words too.
 - Filled means "do this" or "on", outlined or grey means "you can". **One filled button on a screen.**
 - Players told apart by shape and hatching, not by colour.
 - One word for one thing, everywhere (see Words). No animation, no toasts.
@@ -66,3 +66,17 @@ one beside each game, the one on a one-game link), **Start**, **End the game**, 
 4. What does it show while waiting, and when the table is away?
 5. Does it still read without colour?
 6. Does it look right with `?os=ios`, `?os=android` and `?os=desktop`?
+
+## The brand: one bit
+
+The name is **NoBoredGames** in running text; `no_bored games▮` is the logo only. Black, white and one pumpkin
+(`#b4461c`, 5.5:1 with white). All pictures are pixels from one source, `tools/pixels.py`: the faces (asleep, bored,
+awake, sly), the logo's letters and one icon per game. It writes `web/pixels.js`, `web/anim/*.svg` and, in the Kindle
+repository, `apps/Games/pixelart.h`. No font is downloaded.
+
+- **The face tells the state of the table:** bored while nobody is there, awake when somebody comes.
+- **Computer:** two halves, the table on the left, the games as cards on the right. Keys: arrows or 1 to 7 choose a game,
+  Enter starts it, I invites, P plays on this computer; in Four in a Row 1 to 7 drop into a column. Focus is always visible.
+- **Phones:** the system's own look (above), with the same pixels.
+- **Movement:** a blink, the logo's cursor, an icon that hops under the mouse; none with "reduce motion", and none on e-ink.
+

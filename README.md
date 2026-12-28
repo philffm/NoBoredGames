@@ -1,4 +1,4 @@
-# Fun Tabletop
+# NoBoredGames
 
 Multiplayer party games for one table: one phone is the table, everybody else joins by scanning its code. No accounts,
 and nothing to install for the guests.

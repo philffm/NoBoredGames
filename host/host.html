@@ -14,22 +14,25 @@ button:disabled{opacity:.3}
 .wide{display:block;width:100%;box-sizing:border-box;text-align:center;margin:14px 0}
 .on,a.btn.on,button.on{background:#000;color:#fff}
 select{font:inherit;padding:6px}
-#err{font-weight:700}#err:empty{display:none}#err:not(:empty){border:2px solid #c2562f;border-radius:8px;padding:8px 12px}
+#err{font-weight:700}#err:empty{display:none}#err:not(:empty){border:2px solid #b4461c;border-radius:8px;padding:8px 12px}
 .row>span{margin-right:auto}.link{border:0;padding:0 8px;min-height:44px;min-width:44px;font-weight:700;text-decoration:underline;border-radius:0}
 .glyph{display:none}
+#logo{display:none}#keys{display:none}#guests{display:flex;align-items:center;justify-content:center;gap:14px}#guests{margin-top:12px}#guests svg{display:block}.row svg{flex:none;margin-right:6px}
 [hidden]{display:none!important}   /* .wide would show a hidden button */
 </style></head><body>
-<h1><b>Fun Tabletop</b></h1>
+<h1><b>NoBoredGames</b></h1>
+<div id="logo" data-own></div>
 <div class="card" id="join">
 <p class="c">Scan to join · same Wi-Fi</p>
 <canvas id="qr" width="1" height="1"></canvas>
 <p class="c"><button id="send" class="on"><svg class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Invite</span></button></p>
 </div>
-<p class="c" id="who">Nobody here yet</p>
+<div id="guests"><span id="face" data-own></span><p class="c" id="who">Nobody here yet</p></div>
 <a class="btn wide" id="play" href="/">Play on this phone</a>
 <button class="wide" id="end" hidden onclick="start('none')">End the game</button>
 <p id="radio" hidden>Radio: <select id="kind"></select><small id="note"></small></p>
 <div id="games"></div>
+<p id="keys">← → ↑ ↓ choose a game · Enter start · I invite · P play on this computer</p>
 <p id="err" role="alert"></p>
 <script>
 var GAMES=[['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3],['backspin','Backspin',1]];
@@ -45,8 +48,8 @@ kindSelect(el('kind'));
 el('kind').onchange=function(){localStorage.kind=this.value;if(GAME=='backspin'){post('backspin','to-'+this.value);el('note').textContent=' from the next song'}else el('note').textContent=''};
 function draw(){
   var h='';
-  GAMES.forEach(function(g){h+='<div class="row"><span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running':N<g[2]?'needs '+(g[2]-N)+' more':'')+'</small></span><button class="go" '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
-  if(h!=LIST)el('games').innerHTML=LIST=h;
+  GAMES.forEach(function(g){h+='<div class="row">'+(window.pixSvg?pixSvg(PIXELS.icons[g[0]],33):'')+'<span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running':N<g[2]?'needs '+(g[2]-N)+' more':'')+'</small></span><button class="go" '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
+  if(h!=LIST){var had=el('games').contains(document.activeElement);el('games').innerHTML=LIST=h;mark();if(had)pick(SEL)}
   el('end').hidden=GAME=='none';
   el('radio').hidden=GAME!='backspin';
 }
@@ -63,12 +66,39 @@ function qr(rows){
   var k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,n+8,n+8);k.fillStyle='#000';
   for(y=0;y<n;y++)for(x=0;x<n;x++)if(l[y][x]=='1')k.fillRect(x+4,y+4,1,1);
 }
+// A computer has a keyboard: arrows move between the game cards, 1 to 7 pick one, Enter starts it, I invites, P plays here.
+var SEL=0,DESK=document.documentElement.getAttribute('data-os')=='desktop';
+function cards(){return el('games').children}
+function mark(){if(!DESK)return;for(var i=0;i<cards().length;i++){var c=cards()[i];c.tabIndex=i==SEL?0:-1;c.setAttribute('role','group');c.setAttribute('aria-label',GAMES[i][1])}}
+function pick(i){var c=cards();if(!c.length)return;SEL=(i+c.length)%c.length;mark();c[SEL].focus()}
+function perRow(){var c=cards(),n=1;while(n<c.length&&c[n].offsetTop==c[0].offsetTop)n++;return n}
+el('games').addEventListener('focusin',function(e){for(var i=0;i<cards().length;i++)if(cards()[i].contains(e.target)){SEL=i;mark()}});
+function key(e){
+  if(!DESK||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('.kinds'))return false;
+  var k=e.key,c=cards(),on=el('games').contains(document.activeElement),row=c[SEL];
+  var step={ArrowRight:1,ArrowLeft:-1,ArrowDown:perRow(),ArrowUp:-perRow()}[k];
+  if(step){if(!on)pick(SEL);else if(SEL+step>=0&&SEL+step<c.length)pick(SEL+step)}
+  else if(k>='1'&&k<=String(c.length))pick(+k-1);
+  else if(k=='Enter'&&document.activeElement==row){var go=row.querySelector('.go');if(!go.disabled)go.click()}
+  else if((k=='i'||k=='I')&&row){var inv=on&&row.querySelector('.link');(inv||el('send')).click()}
+  else if(k=='p'||k=='P')el('play').click();
+  else return false;
+  e.preventDefault();return true;
+}
+document.addEventListener('keydown',key);
+if(DESK)el('play').textContent='Play on this computer';
+setInterval(function(){   // awake: a blink now and then
+  var e=el('face');if(!window.pixSvg||e.getAttribute('data-face')!='awake'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  e.innerHTML=pixSvg(PIXELS.faces.blink,70);setTimeout(function(){if(e.getAttribute('data-face')=='awake')e.innerHTML=pixSvg(PIXELS.faces.awake,70)},160);
+},3800);
 // app.js calls this once a second: {url, qr, table}
 function update(s){
   URL_=s.url;qr(s.qr);
   var names=[],m=/^game (\S+)/m.exec(s.table||'');GAME=m?m[1]:'none';
   (s.table||'').split('\n').forEach(function(l){var p=/^p (\d+) \S+ (.*)$/.exec(l);if(p)names.push(p[2])});
   N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';
+  if(window.pixSvg){var f=names.length?'awake':'bored',e=el('face');if(e.getAttribute('data-face')!=f){e.setAttribute('data-face',f);e.innerHTML=pixSvg(PIXELS.faces[f],70)}
+    if(!el('logo').firstChild)el('logo').innerHTML=pixLogo(7)}
   el('send').classList.toggle('on',N<2);el('play').classList.toggle('on',N>=2);   // one filled button: first bring people in, then play
   draw();
 }
