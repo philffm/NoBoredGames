@@ -201,7 +201,7 @@ html[data-os=android] #hostbar select{min-height:48px}
 html[data-os=desktop] :focus-visible{outline:4px solid #b4461c;outline-offset:2px}
 html[data-os=desktop][data-doc=table] body{display:grid;grid-template-columns:420px minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;min-height:100vh;margin:0;padding:0;box-sizing:border-box;
   background:linear-gradient(90deg,#111 420px,#fff 420px);align-content:start}
-html[data-os=desktop][data-doc=table] body>*{grid-column:1;color:#fff;margin:0;padding:0 36px}
+html[data-os=desktop][data-doc=table] body>*:not(.kinds){grid-column:1;color:#fff;margin:0;padding:0 36px}
 html[data-os=desktop][data-doc=table] h1{display:none}
 html[data-os=desktop][data-doc=table] #logo{display:block;padding:64px 36px 8px}
 html[data-os=desktop][data-doc=table] #join .c{margin:14px 0}
