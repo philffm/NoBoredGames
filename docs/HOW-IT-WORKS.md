@@ -2,6 +2,15 @@
 
 One phone is the table. It runs the whole game; the web server only hands out files.
 
+## Architecture
+
+![Architecture: the table phone runs screens, games server and radio; guests connect to it directly; brokers only introduce them](../web/arch.svg)
+
+Dashed lines carry files, the introduction or radio; the thick line is the game itself. There is no game server on the
+internet. Redraw with `python3 tools/arch.py`.
+
+## Joining
+
 ```mermaid
 sequenceDiagram
   participant G as Guest phone
