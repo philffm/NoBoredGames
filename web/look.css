@@ -1,0 +1,191 @@
+/* The phone's own look. index.html sets data-os on <html> (ios, android, desktop) and app.js copies it into the frames
+   with data-doc (main: this page, table: the table's screen, page: the players' page). Desktop keeps the Palm look, so
+   nothing here applies to it. Kept from Palm in every look: black and white, one filled button, the pumpkin ring
+   (#c2562f) for whose turn it is. System fonts only: SF on iPhone and iPad, Roboto on Android, nothing downloaded. */
+
+/* ============================================================== iOS: large titles, grouped lists, capsules */
+html[data-os=ios]{--paper:#fff;--surface:#e9e9eb;--mute:#6d6d72;-webkit-text-size-adjust:100%}
+html[data-os=ios] body{background:#f2f2f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+html[data-os=ios] button,html[data-os=ios] input,html[data-os=ios] select{font-family:inherit}
+
+/* the language and the i: round, white, no frame; 44 pt */
+html[data-os=ios] #lang{top:max(0px,env(safe-area-inset-top));right:58px;border:0;border-radius:22px;background:#fff;min-width:52px;font-size:15px;font-weight:600;text-align:center}
+html[data-os=ios] #i{top:max(0px,env(safe-area-inset-top));right:8px;border:0;background:#fff}
+html[data-os=ios] #note{color:#6d6d72}
+html[data-os=ios] .stop{border:0;border-radius:14px;background:#fff;margin:72px 16px}
+html[data-os=ios] .stop button{border:0;border-radius:999px;min-height:50px}
+/* the sheet for how it works, and the genre: a bottom sheet over a dimmed page */
+html[data-os=ios] #about{top:16px}html[data-os=ios] .kinds{top:56px}
+html[data-os=ios] #about,html[data-os=ios] .kinds{border-radius:14px 14px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.32)}
+html[data-os=ios] #about button,html[data-os=ios] .kinds button{border:0;border-radius:999px}
+html[data-os=ios] .kinds button{background:#e9e9eb;border-radius:12px}html[data-os=ios] .kinds button.on{background:#000;color:#fff}
+html[data-os=ios] #away{border:0;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);top:auto;bottom:max(16px,env(safe-area-inset-bottom))}
+
+/* titles: a row for the bar (the language and the i sit in it), then the large title on the left */
+html[data-os=ios]:not([data-doc=main]) h1{border:0;margin:44px 0 10px;padding:0;min-height:0;font-size:15px;align-items:flex-end}
+html[data-os=ios]:not([data-doc=main]) h1 b{background:none;color:#000;font-size:32px;line-height:1.15;letter-spacing:-.02em;padding:0;border-radius:0;font-weight:700;white-space:normal}
+html[data-os=ios]:not([data-doc=main]) h1 span{color:#6d6d72;font-weight:600;flex:none;white-space:nowrap}
+html[data-os=ios].hosted h1{margin-top:2px}
+html[data-os=ios] body.tw h1{margin:0 0 6px;padding-right:110px;min-height:44px;align-items:center}
+html[data-os=ios] body.tw h1 b{font-size:20px}
+html[data-os=ios].hosted body.tw h1{padding-right:0;min-height:36px}
+html[data-os=ios][data-doc=page] h2{font-size:13px;font-weight:400;color:#6d6d72;letter-spacing:.02em;margin:22px 16px 6px}
+html[data-os=ios] .card h2{margin-left:0}
+html[data-os=ios] small{color:#6d6d72}
+
+/* buttons: the filled one is a black capsule; the others grey capsules */
+html[data-os=ios] button{border:0;border-radius:999px;min-height:44px;font-weight:600}
+html[data-os=ios] button.ghost,html[data-os=ios] button.heart,html[data-os=ios][data-doc=table] button,html[data-os=ios] .cols button{background:#e3e3e8;color:#000}
+html[data-os=ios] button.heart.on,html[data-os=ios][data-doc=table] button.on{background:#000;color:#fff}
+html[data-os=ios] .slot{background:#fff;color:#000;border:1.5px dashed #000}
+html[data-os=ios] .chip .x{background:none;color:#000;min-height:32px;min-width:32px;padding:0 4px}
+html[data-os=ios] .chip .x.ask{border:1px solid #000;padding:0 8px}
+html[data-os=ios]:not([data-doc=main]) h1 .how,html[data-os=ios] .addlink,html[data-os=ios] button.link,html[data-os=ios][data-doc=table] button.link{background:none;color:#000;text-decoration:none;font-weight:600;border-radius:0}
+html[data-os=ios]:not([data-doc=main]) h1 .how{font-size:15px}
+html[data-os=ios] a.save{border:0;border-radius:999px;background:#e3e3e8}
+html[data-os=ios] input{border:0;border-radius:10px;background:#fff;min-height:44px}
+html[data-os=ios] .card input{background:#f2f2f7}
+
+/* grouped lists and cards: white, rounded, hairlines between rows */
+html[data-os=ios] main{padding:0 16px 40px}
+html[data-os=ios] body.tw main{padding:0 8px 8px}
+html[data-os=ios] .card{background:#fff;border:0;border-radius:14px;padding:14px 16px}
+html[data-os=ios] .card.errcard{box-shadow:inset 0 0 0 2px #c2562f}
+html[data-os=ios] .g{border-top:.5px solid #c6c6c8;min-height:52px;padding:8px 0}
+html[data-os=ios] .g:first-of-type{border-top:0}
+html[data-os=ios] .next{background:#fff;border-radius:12px}
+html[data-os=ios] .chip{border:0;background:#fff;padding:5px 12px}
+html[data-os=ios] .chip.turn{border:0;box-shadow:0 0 0 2px #c2562f}
+html[data-os=ios] .msg.err{background:#fff;border:0;box-shadow:inset 0 0 0 2px #c2562f;border-radius:12px}
+/* choices: white tiles, the chosen one black */
+html[data-os=ios] .dk button,html[data-os=ios] .dk button.ghost{background:#fff;color:#000;border-radius:12px;min-height:44px}
+html[data-os=ios] .dk button.on{background:#000;color:#fff}
+/* either-or: the segmented control */
+html[data-os=ios] .row.seg{background:#e3e3e8;border-radius:10px;padding:3px;gap:3px}
+html[data-os=ios] .row.seg button{border-radius:8px;min-height:40px;background:#000;color:#fff}
+html[data-os=ios] .row.seg button.ghost{background:transparent;color:#000}
+html[data-os=ios] .sheet{border:0;border-radius:14px 14px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.32)}
+html[data-os=ios] .fr{border:0;border-radius:14px;background:#e3e3e8}
+html[data-os=ios] .winner,html[data-os=ios] .year{border-radius:14px}
+
+/* the host's one bar: Table on the left, like a navigation bar */
+html[data-os=ios] #hostbar{border:0;padding-left:0}
+html[data-os=ios] #hostbar .back{background:none;color:#000;font-weight:400;font-size:17px;padding:0 8px}
+html[data-os=ios] #hostbar .back .chev::before{content:"\2039";font-size:28px;line-height:0;vertical-align:-3px;margin-right:4px}
+html[data-os=ios] #hostbar select{border:0;border-radius:10px;background:#fff}
+html[data-os=ios] #quick{border:0;border-radius:14px;background:#fff;margin-top:52px}
+html[data-os=ios] #quick h2{font-size:28px;font-weight:700;letter-spacing:-.02em;color:#000;text-transform:none;margin:4px 0 6px}
+html[data-os=ios] #quick .glyph,html[data-os=ios][data-doc=table] .glyph{display:inline;vertical-align:-3px;margin-right:8px}
+
+/* the table's screen */
+html[data-os=ios][data-doc=table] body{padding:0 16px 32px}
+html[data-os=ios][data-doc=table] h1{margin:44px 0 12px}
+html[data-os=ios][data-doc=table] #join{background:#fff;border-radius:14px;padding:16px 16px 4px}
+html[data-os=ios][data-doc=table] #join p{margin:8px 0}
+html[data-os=ios][data-doc=table] #send{min-height:50px;padding:0 28px}
+html[data-os=ios][data-doc=table] #who{text-align:left;font-size:13px;color:#6d6d72;margin:22px 16px 6px}
+html[data-os=ios][data-doc=table] .btn{border:0;border-radius:999px;background:#e3e3e8;min-height:50px;display:flex;align-items:center;justify-content:center;font-weight:600}
+html[data-os=ios][data-doc=table] .btn.on{background:#000;color:#fff}
+html[data-os=ios][data-doc=table] #games{background:#fff;border-radius:14px;padding:0 6px 0 16px;margin-top:8px}
+html[data-os=ios][data-doc=table] #games .row{border-bottom:0;border-top:.5px solid #c6c6c8;min-height:56px;padding:6px 0}
+html[data-os=ios][data-doc=table] #games .row:first-child{border-top:0}
+html[data-os=ios][data-doc=table] #games .row b{font-weight:600}
+html[data-os=ios][data-doc=table] #games button.go{padding:6px 16px}
+html[data-os=ios][data-doc=table] .sub{color:#6d6d72}
+html[data-os=ios][data-doc=table] #radio select{border:0;border-radius:10px;background:#fff;min-height:44px}
+html[data-os=ios][data-doc=table] #err:not(:empty){border:0;background:#fff;border-radius:12px;box-shadow:inset 0 0 0 2px #c2562f}
+
+/* ============================================================== Android: Material 3 in black and white */
+html[data-os=android]{--paper:#fff;--surface:#eceff1;--mute:#49454f}
+html[data-os=android] body{background:#fff;font-family:Roboto,system-ui,sans-serif}
+html[data-os=android] button,html[data-os=android] input,html[data-os=android] select{font-family:inherit}
+
+/* the language and the i: icon buttons in the top app bar, 48 dp */
+html[data-os=android] #lang{top:4px;right:56px;height:48px;border:0;border-radius:24px;background:transparent;font-size:15px;font-weight:500;min-width:52px;text-align:center}
+html[data-os=android] #i{top:4px;right:4px;width:48px;height:48px;border:0;background:transparent;font-size:19px}
+html[data-os=android] #note{color:#49454f}
+html[data-os=android] .stop{border:0;border-radius:28px;background:#f3f3f3;margin:80px 16px;padding:24px}
+html[data-os=android] .stop button{border:0;border-radius:24px;min-height:48px;font-weight:500}
+html[data-os=android] #about{top:24px}html[data-os=android] .kinds{top:60px}
+html[data-os=android] #about,html[data-os=android] .kinds{border-radius:28px 28px 0 0;background:#f7f7f7;box-shadow:0 0 0 100vmax rgba(0,0,0,.32);padding-top:36px}
+html[data-os=android] #about::before,html[data-os=android] .kinds::before{content:"";position:absolute;top:14px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:#79747e}
+html[data-os=android] #about button{border:0;border-radius:24px;min-height:48px;font-weight:500}
+html[data-os=android] .kinds button{border:1px solid #79747e;border-radius:8px;font-weight:500;background:#fff}html[data-os=android] .kinds button.on{background:#000;color:#fff;border-color:#000}
+html[data-os=android] .kinds button.on::before{content:"\2713  "}
+html[data-os=android] #away{border:0;border-radius:4px;background:#1f1f1f;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3);top:auto;bottom:16px}
+
+/* the top app bar: the title in it, left, beside the language and the i */
+html[data-os=android]:not([data-doc=main]) h1{border:0;margin:0 -14px 8px;padding:0 112px 0 16px;min-height:56px;font-size:14px;align-items:center}
+html[data-os=android]:not([data-doc=main]) h1 b{background:none;color:#000;font-size:22px;font-weight:400;padding:0;border-radius:0;white-space:normal}
+html[data-os=android]:not([data-doc=main]) h1 span{font-weight:500;color:#49454f;flex:none;white-space:nowrap}
+html[data-os=android][data-doc=page] main{padding-top:0}
+html[data-os=android] body.tw h1{margin:0 0 4px;padding:0 112px 0 8px;min-height:48px}
+html[data-os=android] body.tw h1 b{font-size:18px}
+html[data-os=android].hosted h1{padding-right:16px}
+html[data-os=android][data-doc=page] h2{font-size:14px;font-weight:500;color:#000;letter-spacing:.01em;text-transform:none;margin:20px 0 8px}
+html[data-os=android] small{color:#49454f}
+
+/* buttons: filled and outlined, fully rounded, 48 dp to touch */
+html[data-os=android] button{border:0;border-radius:24px;min-height:48px;font-weight:500;letter-spacing:.01em}
+html[data-os=android] button.ghost,html[data-os=android] button.heart,html[data-os=android][data-doc=table] button,html[data-os=android] .cols button{background:#fff;color:#000;border:1px solid #79747e}
+html[data-os=android] button.heart.on,html[data-os=android][data-doc=table] button.on{background:#000;color:#fff;border-color:#000}
+html[data-os=android] .cols button{border-radius:12px}
+html[data-os=android] .slot{background:#fff;color:#000;border:1px dashed #000;border-radius:12px}
+html[data-os=android] .chip .x{background:none;border:0;color:#000;min-height:32px;min-width:32px;padding:0 4px}
+html[data-os=android] .chip .x.ask{border:1px solid #79747e;padding:0 8px}
+html[data-os=android]:not([data-doc=main]) h1 .how,html[data-os=android] .addlink,html[data-os=android] button.link,html[data-os=android][data-doc=table] button.link{background:none;border:0;color:#000;text-decoration:none;font-weight:500;border-radius:24px;min-height:48px}
+html[data-os=android] a.save{border:1px solid #79747e;border-radius:24px}
+html[data-os=android] input{border:1px solid #79747e;border-radius:4px;background:transparent;min-height:56px;padding:0 16px}
+html[data-os=android] input:focus{outline:0;border:2px solid #000;padding:0 15px}
+
+/* surfaces: filled cards, full-width rows of 64 dp */
+html[data-os=android] .card{background:#f3f3f3;border:0;border-radius:16px;padding:16px}
+html[data-os=android] .card.errcard{background:#fff;border:2px solid #c2562f}
+html[data-os=android] .g{border-top:1px solid #dadada;min-height:64px}
+html[data-os=android] .g:first-of-type{border-top:0}
+html[data-os=android] .next{background:#f3f3f3;border-radius:12px}
+html[data-os=android] .chip{border:1px solid #79747e;border-radius:8px;padding:5px 12px}
+html[data-os=android] .chip.turn{border:2px solid #c2562f;padding:4px 11px}
+html[data-os=android] .msg.err{border-radius:12px}
+/* choices: filter chips, the chosen one filled with a tick */
+html[data-os=android] .dk button,html[data-os=android] .dk button.ghost{border:1px solid #79747e;border-radius:8px;background:#fff;color:#000;min-height:48px}
+html[data-os=android] .dk button.on{background:#000;color:#fff;border-color:#000}
+html[data-os=android] .dk button.on::before,html[data-os=android] .row.seg button:not(.ghost)::before{content:"\2713  "}
+/* either-or: segmented buttons */
+html[data-os=android] .row.seg{gap:0}
+html[data-os=android] .row.seg button{border:1px solid #79747e;border-radius:0;background:#000;color:#fff}
+html[data-os=android] .row.seg button.ghost{background:#fff;color:#000}
+html[data-os=android] .row.seg button:first-child{border-radius:24px 0 0 24px}
+html[data-os=android] .row.seg button:last-child{border-radius:0 24px 24px 0;border-left:0}
+html[data-os=android] .sheet{border:0;border-radius:28px 28px 0 0;background:#f7f7f7;box-shadow:0 0 0 100vmax rgba(0,0,0,.32);padding-top:32px}
+html[data-os=android] .sheet::before{content:"";position:absolute;top:12px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:#79747e}
+html[data-os=android] .fr{border:0;border-radius:16px;background:#eceff1}
+html[data-os=android] .winner,html[data-os=android] .year{border-radius:16px}
+
+/* the host's one bar: an arrow back, the radio's genre beside it */
+html[data-os=android] #hostbar{border:0;min-height:56px;padding:4px 112px 0 4px}
+html[data-os=android] #hostbar .back{background:none;border:0;width:48px;height:48px;min-width:48px;padding:0;border-radius:24px}
+html[data-os=android] #hostbar .back .chev::before{content:"\2190";font-size:24px;font-weight:400}
+html[data-os=android] #hostbar .back .word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html[data-os=android] #hostbar select{border:1px solid #79747e;border-radius:8px;background:#fff;min-height:40px}
+html[data-os=android] #quick{border:0;border-radius:16px;background:#f3f3f3;margin-top:60px}
+html[data-os=android] #quick h2{font-size:24px;font-weight:400;color:#000;text-transform:none;margin:4px 0 6px}
+html[data-os=android] #quick .glyph,html[data-os=android][data-doc=table] .glyph{display:inline;vertical-align:-3px;margin-right:10px}
+
+/* the table's screen: Invite is the floating action button */
+html[data-os=android][data-doc=table] body{padding:0 16px 104px}
+html[data-os=android][data-doc=table] h1{margin:0 -16px 8px}
+html[data-os=android][data-doc=table] #join{background:#f3f3f3;border-radius:16px;padding:12px 16px 4px}
+html[data-os=android][data-doc=table] #join p{margin:6px 0}
+html[data-os=android][data-doc=table] #send{position:fixed;right:16px;bottom:20px;z-index:3;min-height:56px;padding:0 20px;border-radius:16px;border:0;background:#fff;color:#000;box-shadow:0 3px 6px rgba(0,0,0,.25),0 0 0 1px #c4c4c4 inset}
+html[data-os=android][data-doc=table] #send.on{background:#000;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+html[data-os=android][data-doc=table] #who{text-align:left;font-size:14px;font-weight:500;margin:18px 0 6px}
+html[data-os=android][data-doc=table] .btn{border:1px solid #79747e;border-radius:24px;min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:500}
+html[data-os=android][data-doc=table] .btn.on{background:#000;color:#fff;border-color:#000}
+html[data-os=android][data-doc=table] #games .row{border-bottom:0;border-top:1px solid #dadada;min-height:64px;padding:6px 0}
+html[data-os=android][data-doc=table] #games .row:first-child{border-top:0}
+html[data-os=android][data-doc=table] #games .row b{font-weight:500;font-size:16px}
+html[data-os=android][data-doc=table] #games button.go{padding:0 18px}
+html[data-os=android][data-doc=table] .sub{color:#49454f}
+html[data-os=android][data-doc=table] #radio select{border:1px solid #79747e;border-radius:4px;background:#fff;min-height:48px}
+html[data-os=android][data-doc=table] #err:not(:empty){border-radius:12px}

@@ -37,6 +37,8 @@ way. The messages are encrypted with a key that exists only in the invitation li
 ciphertext, the connecting IP addresses and the time.
 
 - Tested with two browser tabs on one computer; not yet on phones, and not in Safari.
+- iPhones and iPads get an iOS look, Android phones a Material look, computers the Palm look (`?os=ios|android|desktop`
+  forces one; see `docs/DESIGN.md`).
 - The table lives in the host's tab: it has to stay open and in front.
 - No STUN or TURN server is set up: everybody has to be on the same Wi-Fi, without client isolation.
 - Backspin only hears stations a web page may read (CORS over https): about two thirds of the list let the audio be read,

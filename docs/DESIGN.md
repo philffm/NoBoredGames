@@ -1,44 +1,68 @@
-# Design: Palm on paper, and the same in a browser
+# Design: the phone's own look, the same rules everywhere
 
-Fun Tabletop comes from Pocket Pumpkin, whose screens follow Palm OS on an e-ink Kindle. The web version keeps the look
-and drops what only the hardware needed. The rule of thumb: **it should look like Palm and behave like a web page.**
+Fun Tabletop comes from Pocket Pumpkin, whose screens follow Palm OS on an e-ink Kindle. In the browser each phone
+gets the look its owner already knows: **iPhone and iPad look like iOS, Android phones like Material 3, a computer keeps
+the Palm look.** What makes it Fun Tabletop stays the same in all three.
 
-## The same in both
+## The same in every look
 
-- Black on white. The title is a black tab standing on a line.
-- Filled means "do this" or "on", outlined means "you can". **One filled button on a screen.**
-- Rounded frames, dotted rules between rows, players told apart by shape and hatching, not by colour.
-- One word for one thing, everywhere. No animation, no toasts.
-- An error says what happened and what to do next.
+- Black on white. No other colour except one accent, the pumpkin (`#c2562f`), for whose turn it is, always with words too.
+- Filled means "do this" or "on", outlined or grey means "you can". **One filled button on a screen.**
+- Players told apart by shape and hatching, not by colour.
+- One word for one thing, everywhere (see Words). No animation, no toasts.
+- An error says what happened and what to do next, with **Try again** where trying again helps.
+- System fonts only: nothing is downloaded (SF on Apple devices, Roboto on Android, the system's on computers).
 
-## Where the web differs, and why
+## The three looks
+
+| | Computer (Palm) | iPhone, iPad (iOS) | Android (Material 3) |
+|---|---|---|---|
+| Title | black tab standing on a line | large title on the left, under the bar | top app bar, title on the left |
+| Language and **i** | framed, top right | white round buttons in the bar | icon buttons in the app bar |
+| Lists | dotted rules | grouped, rounded, hairlines | full width, 64 dp rows |
+| Buttons | 2 px frame, rounded | capsules: black filled, grey otherwise | fully rounded: filled or outlined |
+| Invite on the table | button under the code | black capsule with the share sign | floating action button |
+| Either-or (A or B) | two buttons | segmented control | segmented buttons with a tick |
+| Choices (a name, a number) | framed buttons | white tiles | filter chips, the chosen one with a tick |
+| Back to the table | "‹ Table" in the host's bar | "‹ Table" like a navigation bar | an arrow |
+| Sheets (how it works, genre, how to play) | over the page | bottom sheet over a dimmed page | bottom sheet with a handle |
+| Targets | at least 44 × 44 px | at least 44 pt | at least 48 dp |
+
+How it is done: `index.html` decides the look from the user agent (an iPad's Safari says "Macintosh", so a touch screen
+there counts as iOS) and sets `data-os` on `<html>`. `app.js` copies it into the two frames, with `data-doc` (`main`,
+`table`, `page`), and puts `web/look.css` into each. All of the iOS and Android look is in that one file, under
+`html[data-os=ios]` and `html[data-os=android]`; the screens themselves keep the Palm look. The players' page is the
+Kindle's, so it gets its look from outside, as it gets its German.
+
+To see a look on a computer: `…/fun-tabletop/?os=ios`, `?os=android` or `?os=desktop`.
+
+## Where the web differs from the Kindle, and why
 
 | | Palm OS on the Kindle | Web | Why |
 |---|---|---|---|
-| Sizes | units of `kui.h`, targets 48 u | CSS pixels, targets at least 44 × 44, body text 16 | fingers on phones; browser zoom |
+| Sizes | units of `kui.h`, targets 48 u | CSS pixels, targets 44 (48 on Android), body text 16 | fingers on phones; browser zoom |
 | Screen | fixed, paged `‹ 2 / 5 ›` | scrolls | phones scroll well; e-ink does not |
 | Bottom bar and dock | fixed bar, one thumb | no bar; the main button sits under what it acts on | the browser's own bar is at the bottom |
 | Controls | Palm drop-down, checkbox, dialog | the phone's own select, share sheet, keyboard | familiar, accessible, no code |
 | Unavailable | left out | shown faded **with the reason** ("needs 2 more") | the host must see what more players would unlock |
-| Secondary actions | a button in the bar | an underlined word may do | keeps one button per row |
 | Colour | none | one accent (pumpkin) for "your turn", always with words too | colour screen; never colour alone |
-| Waiting | a status line above the bar | a line or card where the result will appear | there is no bar |
-| Being connected | the device is the table | must be shown: joining, table gone, **Try again** | two phones and a network can fail |
-| Links | none | a link invites to the table (`#join`) or opens one game (`#play`) | the reason to be on the web |
+| Being connected | the device is the table | must be shown: joining, **The table is away**, **Try again** | two phones and a network can fail |
+| Who leads | seat 1 (whoever joined first) | the player on the table's phone; seat 1 when nobody plays there | the host keeps control of their table |
+| Links | none | a link invites to the table (`#join`) or to one game (`#play`) | the reason to be on the web |
 | Language | the system's | EN / DE at the top right, beside **i**; on the table's phone also the questions' language | each phone reads its own |
-| Help | the app's menu | the **i** at the top right: a sheet, never a new tab | a background tab may stop the table |
-| Keyboard | full Tab navigation, focus ring | the browser's | it already works |
+| Help | the app's menu | **How to play** at the top of every game (opens by itself once); the **i** for the table | new players should not have to ask |
 | Dark mode | the system inverts | not yet | open |
 
 ## Words
 
-**Table** (the host's phone and its game), **Invite** (send a link to the table), **Start**, **End the game**,
-**Try again**.
+**Table** (the host's phone and its game), **Invite** (every way of sending the link: the button under the code, the
+one beside each game, the one on a one-game link), **Start**, **End the game**, **How to play**, **Try again**.
 
 ## Check a new screen
 
 1. Is there exactly one filled button?
-2. Is every target at least 44 px?
+2. Is every target at least 44 px (48 on Android)?
 3. Can a guest tell what to do without being told?
-4. What does it show while waiting, and when the table is gone?
+4. What does it show while waiting, and when the table is away?
 5. Does it still read without colour?
+6. Does it look right with `?os=ios`, `?os=android` and `?os=desktop`?

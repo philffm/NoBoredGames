@@ -8,31 +8,34 @@ h1 b{background:#000;color:#fff;padding:6px 16px 4px;border-radius:0 8px 0 0}
 .c{text-align:center}
 .row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dotted #000;padding:8px 0;gap:8px}
 .sub{display:block;font-size:13px;color:#555;min-height:18px}
-.sub button{border:0;padding:0 4px 0 0;font-size:13px;font-weight:400;text-decoration:underline;border-radius:0}
 
 button,a.btn{font:inherit;font-weight:700;border:2px solid #000;border-radius:10px;background:#fff;color:#000;padding:8px 16px;text-decoration:none}
 button:disabled{opacity:.3}
 .wide{display:block;width:100%;box-sizing:border-box;text-align:center;margin:14px 0}
-.on{background:#000;color:#fff}
+.on,a.btn.on,button.on{background:#000;color:#fff}
 select{font:inherit;padding:6px}
-#err{font-weight:700}
+#err{font-weight:700}#err:empty{display:none}#err:not(:empty){border:2px solid #c2562f;border-radius:8px;padding:8px 12px}
+.row>span{margin-right:auto}.link{border:0;padding:0 8px;min-height:44px;min-width:44px;font-weight:700;text-decoration:underline;border-radius:0}
+.glyph{display:none}
 [hidden]{display:none!important}   /* .wide would show a hidden button */
 </style></head><body>
 <h1><b>Fun Tabletop</b></h1>
+<div class="card" id="join">
 <p class="c">Scan to join · same Wi-Fi</p>
 <canvas id="qr" width="1" height="1"></canvas>
-<p class="c"><button id="send">Send the link</button></p>
+<p class="c"><button id="send" class="on"><svg class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Invite</span></button></p>
+</div>
 <p class="c" id="who">Nobody here yet</p>
-<a class="btn wide on" href="/">Play on this phone</a>
+<a class="btn wide" id="play" href="/">Play on this phone</a>
 <button class="wide" id="end" hidden onclick="start('none')">End the game</button>
 <p id="radio" hidden>Radio: <select id="kind"></select><small id="note"></small></p>
 <div id="games"></div>
-<p id="err"></p>
+<p id="err" role="alert"></p>
 <script>
 var GAMES=[['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3],['backspin','Backspin',1]];
 var N=0,GAME='none',DRAWN='',LIST='',URL_='';
 document.getElementById('send').onclick=function(){
-  var b=this;
+  var b=this.querySelector('span');
   if(navigator.share)navigator.share({text:'Join my table (same Wi-Fi)',url:URL_}).catch(function(){});
   else navigator.clipboard.writeText(URL_).then(function(){b.textContent='Link copied'},function(){prompt('The invitation',URL_)});
 };
@@ -42,7 +45,7 @@ kindSelect(el('kind'));
 el('kind').onchange=function(){localStorage.kind=this.value;if(GAME=='backspin'){post('backspin','to-'+this.value);el('note').textContent=' from the next song'}else el('note').textContent=''};
 function draw(){
   var h='';
-  GAMES.forEach(function(g){h+='<div class="row"><span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running · ':N<g[2]?'needs '+(g[2]-N)+' more · ':'')+'</small></span><button '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
+  GAMES.forEach(function(g){h+='<div class="row"><span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running':N<g[2]?'needs '+(g[2]-N)+' more':'')+'</small></span><button class="go" '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
   if(h!=LIST)el('games').innerHTML=LIST=h;
   el('end').hidden=GAME=='none';
   el('radio').hidden=GAME!='backspin';
@@ -65,7 +68,9 @@ function update(s){
   URL_=s.url;qr(s.qr);
   var names=[],m=/^game (\S+)/m.exec(s.table||'');GAME=m?m[1]:'none';
   (s.table||'').split('\n').forEach(function(l){var p=/^p (\d+) \S+ (.*)$/.exec(l);if(p)names.push(p[2])});
-  N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';draw();
+  N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';
+  el('send').classList.toggle('on',N<2);el('play').classList.toggle('on',N>=2);   // one filled button: first bring people in, then play
+  draw();
 }
 draw();
 </script></body></html>

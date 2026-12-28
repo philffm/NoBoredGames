@@ -13,8 +13,13 @@ const script = (doc, code) => { const s = doc.createElement('script'); s.textCon
 const quickScript = async extra => 'window.QUICK=' + JSON.stringify({ game: play, name: QUICK[play][0], min: QUICK[play][1], ...extra }).replace(/</g, '\\u003c') + ';\n' + await load('quick.js');
 const note = document.getElementById('note');
 const frames = document.getElementById('frames');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// The look (index.html decides it from the user agent, ?os=ios|android|desktop forces one): every document gets the same
+// data-os and the same stylesheet, the frames too.
+const OS = document.documentElement.dataset.os || 'desktop';
+let LOOK = '';
 
-function frame(html, send, after) {
+function frame(html, send, after, doc) {
   const f = document.createElement('iframe');
   f.allow = 'autoplay; clipboard-write; web-share';
   const route = (url, o = {}) => {
@@ -25,24 +30,26 @@ function frame(html, send, after) {
   };
   window['route' + frames.childElementCount] = route;
   // no saving of clips here: the public version only plays them
-  f.srcdoc = html.replace('<head>', `<head><style>.save{display:none!important}</style><script>window.fetch=parent.route${frames.childElementCount}<\/script>`);
+  f.srcdoc = html.replace('<html', `<html data-os="${OS}" data-doc="${doc}"`)
+    .replace('<head>', `<head><style>.save{display:none!important}</style><script>window.fetch=parent.route${frames.childElementCount}<\/script>`)
+    .replace('</head>', () => `<style id="look">${LOOK}</style></head>`);   // last, so that it wins over the page's own rules
   if (after) f.onload = () => after(f);
   frames.appendChild(f);
   return f;
 }
-// next to each game on the table's screen: an invitation to this table, for that game
+// next to each game on the table's screen: an invitation to this table, for that game (a text button, 44 px and more)
 function gameLinks(doc, invite) {
   const add = () => doc.querySelectorAll('#games .row').forEach(row => {
-    const m = /start\('(\w+)'\)/.exec(row.querySelector('button')?.getAttribute('onclick') || '');
+    const start = row.querySelector('button.go'), m = /start\('(\w+)'\)/.exec(start?.getAttribute('onclick') || '');
     if (!m || row.querySelector('.link')) return;
     const b = doc.createElement('button');
-    b.className = 'link'; b.textContent = 'Invite'; b.title = 'Invite others to this table for this game';
+    b.className = 'link'; b.textContent = 'Invite'; b.setAttribute('aria-label', 'Invite to ' + QUICK[m[1]][0]);
     b.onclick = () => {
       const url = invite + '&play=' + m[1], text = 'Play ' + QUICK[m[1]][0] + ' with me (same Wi-Fi)';
       if (navigator.share) navigator.share({ text, url }).catch(() => {});
-      else navigator.clipboard.writeText(url).then(() => { b.textContent = 'Copied'; }, () => prompt('The invitation', url));
+      else navigator.clipboard.writeText(url).then(() => { b.textContent = 'Link copied'; }, () => prompt('The invitation', url));
     };
-    row.querySelector('.sub').appendChild(b);
+    row.insertBefore(b, start);
   });
   new MutationObserver(add).observe(doc.body, { childList: true, subtree: true });
   add();
@@ -87,10 +94,30 @@ const load = async name => (await fetch(name)).text();
 
 async function guest() {
   note.textContent = 'Joining the table …';
-  const send = await peer.join(room, () => fail('the table is gone'));
+  let link = await peer.join(room, gone), busy = false, missed = 0, rejoining = false;
+  const send = (m, p, b) => link(m, p, b);   // the frame keeps this; after a new connection it goes there
   note.remove();
   const extra = play && await quickScript({ host: false }), tidy = await load('tidy.js') + await load('i18n.js');
-  frame(text(await send('GET', '/')), send, f => { script(f.contentDocument, tidy); if (extra) script(f.contentDocument, extra); });
+  frame(text(await send('GET', '/')), send, f => { script(f.contentDocument, tidy); if (extra) script(f.contentDocument, extra); }, 'page');
+  // The table sleeps when its phone locks or another app is in front: say so at once, and come back by itself.
+  const away = document.getElementById('away');
+  const isAway = on => { away.hidden = !on; if (!on) away.classList.remove('long'); };
+  setInterval(async () => {
+    if (busy || rejoining) return;
+    busy = true;
+    const ok = await Promise.race([send('GET', '/api/time').then(() => true, () => false), sleep(5000).then(() => false)]);
+    busy = false;
+    if (ok) { missed = 0; isAway(false); } else if (++missed >= 2) isAway(true);
+  }, 3000);
+  async function gone() {   // the connection closed: knock again until the table answers
+    isAway(true);
+    if (rejoining) return;
+    rejoining = true;
+    for (let tries = 1; ; tries++) {
+      try { link = await peer.join(room, gone); break; } catch (e) { if (tries >= 3) away.classList.add('long'); await sleep(3000); }
+    }
+    rejoining = false; missed = 0; isAway(false);
+  }
 }
 
 async function hostSide() {
@@ -122,19 +149,25 @@ async function hostSide() {
     gameLinks(f.contentDocument, base + '#join=' + code);
     if (play) show(true);
     setInterval(() => f.contentWindow.update && f.contentWindow.update({ url, qr, table: table.read('/g/table') || '' }), 1000);
-  });
-  const back = document.getElementById('back');
-  back.onclick = () => show(false);
+  }, 'table');
+  window.showTable = () => show(false);   // the back button in the host's bar on the players' page
   async function show(playing) {
     if (playing && !player) {
       const extra = play ? await quickScript({ host: true, url, qr }) : '', tidy = await load('tidy.js') + await load('i18n.js');
-      player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, tidy); script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); });
+      player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, tidy); script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); }, 'page');
     }
-    screen.hidden = playing; if (player) player.hidden = !playing; back.hidden = !playing;
+    screen.hidden = playing; if (player) player.hidden = !playing;
   }
-  navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {});
+  // keep the screen on; a phone drops this lock whenever the page goes to the background, so ask again on return
+  let lock = null;
+  const keepAwake = () => {
+    if (!navigator.wakeLock || document.visibilityState !== 'visible' || lock) return;
+    navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }).catch(() => {});
+  };
+  document.addEventListener('visibilitychange', keepAwake);
+  keepAwake();
   addEventListener('beforeunload', e => e.preventDefault());   // the table lives in this tab
 }
 
 addEventListener('hashchange', () => location.reload());   // a link pasted into an open tab
-(room ? guest() : hostSide()).catch(e => { console.error(e); fail(e.message || String(e)); });
+load('look.css').then(css => { LOOK = css; return room ? guest() : hostSide(); }).catch(e => { console.error(e); fail(e.message || String(e)); });

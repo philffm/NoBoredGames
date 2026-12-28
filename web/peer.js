@@ -95,8 +95,12 @@ export async function join(room, onGone) {
   channel.onmessage = ({ data }) => {
     if (typeof data === 'string') { const h = JSON.parse(data); now = { h, body: new Uint8Array(h.size), at: 0 }; }
     else { now.body.set(new Uint8Array(data), now.at); now.at += data.byteLength; }
-    if (now.at >= now.body.length) { const w = waiting.get(now.h.n); waiting.delete(now.h.n); w && w({ status: now.h.status, type: now.h.type, body: now.body }); }
+    if (now.at >= now.body.length) { const w = waiting.get(now.h.n); waiting.delete(now.h.n); w && w.done({ status: now.h.status, type: now.h.type, body: now.body }); }
   };
-  channel.onclose = () => onGone && onGone();
-  return (method, path, body) => new Promise(done => { waiting.set(++n, done); channel.send(JSON.stringify({ n, method, path, body })); });
+  // gone: whatever still waits fails at once, so the page asks again (over the next connection) instead of hanging
+  channel.onclose = () => { for (const w of waiting.values()) w.fail(new Error('the table is gone')); waiting.clear(); onGone && onGone(); };
+  return (method, path, body) => new Promise((done, fail) => {
+    if (channel.readyState !== 'open') return fail(new Error('the table is gone'));
+    waiting.set(++n, { done, fail }); channel.send(JSON.stringify({ n, method, path, body }));
+  });
 }
