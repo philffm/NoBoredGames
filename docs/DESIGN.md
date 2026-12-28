@@ -21,7 +21,7 @@ the Palm look.** What makes it NoBoredGames stays the same in all three.
 | Language and **i** | framed, top right | white round buttons in the bar | icon buttons in the app bar |
 | Lists | dotted rules | grouped, rounded, hairlines | full width, 64 dp rows |
 | Buttons | 2 px frame, rounded | capsules: black filled, grey otherwise | fully rounded: filled or outlined |
-| Invite on the table | button under the code | black capsule with the share sign | floating action button |
+| Invite on the table | button under the code | black capsule with the share sign | outlined button with the share sign |
 | Either-or (A or B) | two buttons | segmented control | segmented buttons with a tick |
 | Choices (a name, a number) | framed buttons | white tiles | filter chips, the chosen one with a tick |
 | Back to the table | "‹ Table" in the host's bar | "‹ Table" like a navigation bar | an arrow |
@@ -74,8 +74,10 @@ awake, sly), the logo's letters and one icon per game. It writes `web/pixels.js`
 repository, `apps/Games/pixelart.h`. No font is downloaded.
 
 - **The face tells the state of the table:** bored while nobody is there, awake when somebody comes.
-- **Computer:** two halves, the table on the left, the games as cards on the right. Keys: arrows or 1 to 7 choose a game,
-  Enter starts it, I invites; in Four in a Row 1 to 7 drop into a column. Focus is always visible.
+- **Start screen:** two ways to play side by side (one device, own phones), the games underneath, one accent button at
+  the bottom right. The code has its own screen, only for own phones.
+- **Computer:** one centred column, the games four across. Keys: arrows or 1 to 7 choose a game, Enter starts it, I
+  invites; in Four in a Row 1 to 7 drop into a column. Focus is always visible.
 - **Phones:** the system's own look (above), with the same pixels.
 - **Movement:** a blink, the logo's cursor, an icon that hops under the mouse; none with "reduce motion", and none on e-ink.
 
