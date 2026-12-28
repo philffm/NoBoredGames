@@ -38,7 +38,7 @@ html[data-os=ios] button{border:0;border-radius:999px;min-height:44px;font-weigh
 html[data-os=ios] button.ghost,html[data-os=ios] button.heart,html[data-os=ios][data-doc=table] button,html[data-os=ios] .cols button{background:#e3e3e8;color:#000}
 html[data-os=ios] button.heart.on,html[data-os=ios][data-doc=table] button.on{background:#000;color:#fff}
 html[data-os=ios] .slot{background:#fff;color:#000;border:1.5px dashed #000}
-html[data-os=ios] .chip .x{background:none;color:#000;min-height:32px;min-width:32px;padding:0 4px}
+html[data-os=ios] .chip .x{background:none;color:#000;min-height:44px;min-width:44px;margin:-12px -12px -12px -6px;padding:0}
 html[data-os=ios] .chip .x.ask{border:1px solid #000;padding:0 8px}
 html[data-os=ios]:not([data-doc=main]) h1 .how,html[data-os=ios] .addlink,html[data-os=ios] button.link,html[data-os=ios][data-doc=table] button.link{background:none;color:#000;text-decoration:none;font-weight:600;border-radius:0}
 html[data-os=ios]:not([data-doc=main]) h1 .how{font-size:15px}
@@ -131,7 +131,7 @@ html[data-os=android] button.ghost,html[data-os=android] button.heart,html[data-
 html[data-os=android] button.heart.on,html[data-os=android][data-doc=table] button.on{background:#000;color:#fff;border-color:#000}
 html[data-os=android] .cols button{border-radius:12px}
 html[data-os=android] .slot{background:#fff;color:#000;border:1px dashed #000;border-radius:12px}
-html[data-os=android] .chip .x{background:none;border:0;color:#000;min-height:32px;min-width:32px;padding:0 4px}
+html[data-os=android] .chip .x{background:none;border:0;color:#000;min-height:48px;min-width:48px;margin:-14px -14px -14px -8px;padding:0}
 html[data-os=android] .chip .x.ask{border:1px solid #79747e;padding:0 8px}
 html[data-os=android]:not([data-doc=main]) h1 .how,html[data-os=android] .addlink,html[data-os=android] button.link,html[data-os=android][data-doc=table] button.link{background:none;border:0;color:#000;text-decoration:none;font-weight:500;border-radius:24px;min-height:48px}
 html[data-os=android] a.save{border:1px solid #79747e;border-radius:24px}
@@ -189,3 +189,9 @@ html[data-os=android][data-doc=table] #games button.go{padding:0 18px}
 html[data-os=android][data-doc=table] .sub{color:#49454f}
 html[data-os=android][data-doc=table] #radio select{border:1px solid #79747e;border-radius:4px;background:#fff;min-height:48px}
 html[data-os=android][data-doc=table] #err:not(:empty){border-radius:12px}
+
+/* every target at least 44 pt (iOS) or 48 dp (Android), also where the page sets a size inline */
+html[data-os=ios] .dk button{min-width:44px}
+html[data-os=android] .dk button{min-width:48px}
+html[data-os=android] button.heart{min-width:48px;min-height:48px!important}
+html[data-os=android] #hostbar select{min-height:48px}
