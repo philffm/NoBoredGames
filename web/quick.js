@@ -10,7 +10,7 @@
   box.innerHTML='<h2></h2><small class="who"></small>';
   box.querySelector('h2').textContent=Q.name;
   var who=box.querySelector('.who'),go=null;
-  if(Q.host){
+  if(Q.host&&!Q.solo){
     var c=document.createElement('canvas'),rows=Q.qr.trim().split('\n'),n=rows.length,m=4,x=c.getContext('2d');
     c.width=c.height=(n+2*m)*4;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
     rows.forEach(function(r,j){for(var i=0;i<n;i++)if(r[i]=='1')x.fillRect((i+m)*4,(j+m)*4,4,4)});
@@ -29,14 +29,28 @@
     go.onclick=function(){if(Q.game=='backspin')pickKind(run);else run(localStorage.lang||'en')};
     box.insertBefore(c,who);box.appendChild(send);box.appendChild(go);
   }
+  if(Q.solo){   // one device: no code, only the Start button; a game for one needs no name either
+    go=document.createElement('button');
+    go.onclick=function(){
+      var run=function(l){fetch('/api/kstart',{method:'POST',body:'game='+Q.game+'&lang='+l+'&deck=4'}).then(function(r){return r.json()}).then(function(r){if(r.error)who.textContent=r.error})};
+      if(Q.game=='backspin')pickKind(run);else run(localStorage.lang||'en');
+    };
+    box.appendChild(go);
+  }
+  var joined=false,asked=false;
   var main=document.querySelector('main')||document.body;main.parentNode.insertBefore(box,main);
   var quiet=document.createElement('style');quiet.textContent='h1{display:none}';   // the game's name is the title here
   function tick(){
     var lobby=!window.S||S.game=='none';box.hidden=!lobby;box.style.display=lobby?'':'none';
     if(lobby&&!quiet.parentNode)document.head.appendChild(quiet);if(!lobby){quiet.remove();return}
     var k=window.S&&S.players?S.players.length:0,need=Math.max(0,Q.min-k);
+    if(Q.solo&&Q.min==1){
+      var nm=document.getElementById('nm');
+      if(!k&&!joined&&nm&&window.join){joined=true;if(!nm.value)nm.value=localStorage.lang=='de'?'Spieler 1':'Player 1';join()}
+      if(k&&!asked&&window.S){asked=true;go.disabled=false;go.click()}
+    }
     who.textContent=need?(need+(need==1?' more player':' more players')+' needed'):k+' at the table';
-    if(go){go.disabled=!!need;go.textContent='Start '+Q.name;go.className=need?'ghost':'';send.className='invite'+(need?'':' ghost')}   // one filled button: Invite while players are missing, then Start
+    if(go){go.disabled=!!need;go.textContent='Start '+Q.name;go.className=need?'ghost':'';if(send)send.className='invite'+(need?'':' ghost')}   // one filled button: Invite while players are missing, then Start
     else if(!need)who.textContent+='. The host starts the game.';
   }
   setInterval(tick,400);tick();

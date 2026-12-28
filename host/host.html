@@ -6,34 +6,55 @@ h1{padding-right:110px;min-height:44px;box-sizing:border-box;display:flex;align-
 h1 b{background:#000;color:#fff;padding:6px 16px 4px;border-radius:0 8px 0 0}
 #qr{display:block;margin:0 auto;width:min(62vw,260px);height:auto;image-rendering:pixelated}
 .c{text-align:center}
-.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dotted #000;padding:8px 0;gap:8px}
-.sub{display:block;font-size:13px;color:#555;min-height:18px}
-
-button,a.btn{font:inherit;font-weight:700;border:2px solid #000;border-radius:10px;background:#fff;color:#000;padding:8px 16px;text-decoration:none}
+.sub{display:block;font-size:12px;color:#555}
+button{font:inherit;font-weight:700;border:2px solid #000;border-radius:10px;background:#fff;color:#000;padding:8px 16px}
 button:disabled{opacity:.3}
-.wide{display:block;width:100%;box-sizing:border-box;text-align:center;margin:14px 0}
-.on,a.btn.on,button.on{background:#000;color:#fff}
 select{font:inherit;padding:6px}
 #err{font-weight:700}#err:empty{display:none}#err:not(:empty){border:2px solid #b4461c;border-radius:8px;padding:8px 12px}
-.row>span{margin-right:auto}.link{border:0;padding:0 8px;min-height:44px;min-width:44px;font-weight:700;text-decoration:underline;border-radius:0}
 .glyph{display:none}
-#logo{display:none}#keys{display:none}#guests{display:flex;align-items:center;justify-content:center;gap:14px}#guests{margin-top:12px}#guests svg{display:block}.row svg{flex:none;margin-right:6px}
+/* two ways to play side by side, the games underneath, one button at the bottom */
+#ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ways button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border-width:3px;border-radius:12px;min-height:104px;border-radius:12px}
+#ways i{display:flex;gap:5px;height:26px}#ways i span{width:10px;height:20px;border:3px solid currentColor;border-radius:4px}
+#ways .sub{color:inherit;font-weight:400}
+#ways button[aria-pressed=true]{background:#000;color:#fff}
+#games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#games .tile,#picked{border-radius:12px}
+.tile{display:flex;align-items:center;gap:10px;text-align:left;min-height:60px;padding:8px 10px;line-height:1.2}
+.tile b{display:block;font-size:14px}.tile .sub{font-weight:400}.tile svg{flex:none}
+#games .tile[aria-pressed=true]{border:4px solid #b4461c;padding:6px 8px}
+#bar{position:sticky;bottom:0;background:inherit;display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:center;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:8px}
+#hint{font-size:12px;line-height:1.3;color:#555}#hint b{display:block;color:#000}
+#bar #go{background:#b4461c;border-color:#b4461c;color:#fff;min-height:56px;font-size:18px}
+#bar #end{font-size:14px;padding:8px}
+#guests{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}#face{min-height:70px;display:flex;align-items:center}#guests svg{display:block}
+#too{display:block;margin:8px auto;border:0;background:none;text-decoration:underline;min-height:44px}
+#logo{display:none}#keys{display:none}
 [hidden]{display:none!important}   /* .wide would show a hidden button */
 </style></head><body>
 <h1><b>NoBoredGames</b></h1>
 <div id="logo" data-own></div>
+<div id="start">
+<div id="ways" role="group" aria-label="How to play">
+<button data-way="one"><i><span></span></i><b>One device</b><small class="sub">Alone, or pass it around</small></button>
+<button data-way="own"><i><span></span><span></span><span></span></i><b>Own phones</b><small class="sub">Everyone scans the code</small></button>
+</div>
+<p id="radio" hidden>Radio: <select id="kind"></select><small id="note"></small></p>
+<div id="games"></div>
+<p id="keys">← → ↑ ↓ choose a game · Enter start · I invite</p>
+</div>
+<div id="lobby" hidden>
 <div class="card" id="join">
 <p class="c">Scan to join · same Wi-Fi</p>
 <canvas id="qr" width="1" height="1"></canvas>
-<p class="c"><button id="send" class="on"><svg class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Invite</span></button></p>
+<p class="c"><button id="send"><svg class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Invite</span></button></p>
 </div>
 <div id="guests"><span id="face" data-own></span><p class="c" id="who">Nobody here yet</p></div>
-<a class="btn wide" id="play" href="/">Play on this phone</a>
-<button class="wide" id="end" hidden onclick="start('none')">End the game</button>
-<p id="radio" hidden>Radio: <select id="kind"></select><small id="note"></small></p>
-<div id="games"></div>
-<p id="keys">← → ↑ ↓ choose a game · Enter start · I invite · P play on this computer</p>
+<button class="tile" id="picked" style="width:100%"></button>
+<button id="too">Play on this phone too</button>
+</div>
 <p id="err" role="alert"></p>
+<div id="bar"><div id="hint"></div><button id="end" hidden onclick="start('none')">End the game</button><button id="go"></button></div>
 <script>
 var GAMES=[['backspin','Backspin',1],['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3]];
 var N=0,GAME='none',DRAWN='',LIST='',URL_='';
@@ -46,13 +67,40 @@ function el(i){return document.getElementById(i)}
 /*KINDS*/
 kindSelect(el('kind'));
 el('kind').onchange=function(){localStorage.kind=this.value;if(GAME=='backspin'){post('backspin','to-'+this.value);el('note').textContent=' from the next song'}else el('note').textContent=''};
+var WAY=localStorage.way=='own'?'own':'one',SEL=0,CODE=false;   // one device or own phones; the game; the code screen
+var SPAN={backspin:'1+',fourrow:'2',tilewords:'2–4',talk:'2–4',likely:'2–4',rather:'2–4',spy:'3–4'};
+function icon(id){return window.pixSvg?pixSvg(PIXELS.icons[id],33):''}
+function tile(g){
+  var note=GAME==g[0]?'running':WAY=='one'&&g[2]>1?'pass it around · '+SPAN[g[0]]:SPAN[g[0]]+' players';
+  return icon(g[0])+'<span><b>'+g[1]+'</b><small class="sub">'+note+'</small></span>';
+}
 function draw(){
   var h='';
-  GAMES.forEach(function(g){h+='<div class="row">'+(window.pixSvg?pixSvg(PIXELS.icons[g[0]],33):'')+'<span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running':N<g[2]?'needs '+(g[2]-N)+' more':'')+'</small></span><button class="go" '+(N<g[2]?'disabled ':'')+'onclick="start(\''+g[0]+'\')">Start</button></div>'});
-  if(h!=LIST){var had=el('games').contains(document.activeElement);el('games').innerHTML=LIST=h;mark();if(had)pick(SEL)}
-  el('end').hidden=GAME=='none';
-  el('radio').hidden=GAME!='backspin';
+  GAMES.forEach(function(g,i){h+='<button class="tile" data-i="'+i+'" aria-pressed="'+(i==SEL)+'">'+tile(g)+'</button>'});
+  if(h!=LIST){var had=el('games').contains(document.activeElement);el('games').innerHTML=LIST=h;if(had)pick(SEL)}
+  var g=GAMES[SEL],run=GAME!='none',lobby=CODE&&!run,need=N<g[2];
+  el('start').hidden=lobby;el('lobby').hidden=!lobby;
+  Array.prototype.forEach.call(el('ways').children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-way')==WAY)});
+  var p=tile(g)+'<span class="sub" style="margin-left:auto">change</span>';
+  if(el('picked')._h!=p)el('picked').innerHTML=el('picked')._h=p;
+  el('end').hidden=!run;el('hint').hidden=run;el('radio').hidden=GAME!='backspin';
+  var line=lobby?(need?'needs more players':'ready'):WAY=='one'?(DESK?'on this computer':'on this phone'):'up to 4 phones';
+  var t='<b>'+g[1]+'</b><span>'+line+'</span>';if(el('hint')._h!=t)el('hint').innerHTML=el('hint')._h=t;
+  var label=run?'Open the game':lobby||WAY=='one'?'Start now':'Show the code';
+  if(el('go')._h!=label)el('go').textContent=el('go')._h=label;
+  el('go').disabled=!run&&lobby&&need;
 }
+function pick(i){var c=el('games').children;if(!c.length)return;SEL=(i+c.length)%c.length;draw();el('games').children[SEL].focus()}
+el('games').addEventListener('click',function(e){var t=e.target.closest('.tile');if(t){SEL=+t.getAttribute('data-i');draw();el('games').children[SEL].focus()}});
+el('ways').addEventListener('click',function(e){var b=e.target.closest('button');if(b){WAY=localStorage.way=b.getAttribute('data-way');draw()}});
+el('picked').onclick=function(){CODE=false;draw()};
+el('too').onclick=function(){parent.playHere&&parent.playHere()};
+el('go').onclick=function(){
+  if(GAME!='none')return parent.playHere&&parent.playHere();
+  if(CODE)return start(GAMES[SEL][0]);
+  if(WAY=='own'){CODE=true;draw();scrollTo(0,0);return}
+  parent.playHere&&parent.playHere(GAMES[SEL][0]);
+};
 function start(g){if(g!='backspin')return post(g,localStorage.lang||'en');pickKind(function(k){el('kind').value=k;post(g,k)})}
 function post(g,l){
   el('err').textContent='';
@@ -66,27 +114,23 @@ function qr(rows){
   var k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,n+8,n+8);k.fillStyle='#000';
   for(y=0;y<n;y++)for(x=0;x<n;x++)if(l[y][x]=='1')k.fillRect(x+4,y+4,1,1);
 }
-// A computer has a keyboard: arrows move between the game cards, 1 to 7 pick one, Enter starts it, I invites, P plays here.
-var SEL=0,DESK=document.documentElement.getAttribute('data-os')=='desktop';
-function cards(){return el('games').children}
-function mark(){if(!DESK)return;for(var i=0;i<cards().length;i++){var c=cards()[i];c.tabIndex=i==SEL?0:-1;c.setAttribute('role','group');c.setAttribute('aria-label',GAMES[i][1])}}
-function pick(i){var c=cards();if(!c.length)return;SEL=(i+c.length)%c.length;mark();c[SEL].focus()}
-function perRow(){var c=cards(),n=1;while(n<c.length&&c[n].offsetTop==c[0].offsetTop)n++;return n}
-el('games').addEventListener('focusin',function(e){for(var i=0;i<cards().length;i++)if(cards()[i].contains(e.target)){SEL=i;mark()}});
+// A computer has a keyboard: arrows move between the games, 1 to 7 pick one, Enter starts it, I invites.
+var DESK=document.documentElement.getAttribute('data-os')=='desktop';
+function perRow(){var c=el('games').children,n=1;while(n<c.length&&c[n].offsetTop==c[0].offsetTop)n++;return n}
 function key(e){
   if(!DESK||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('.kinds'))return false;
-  var k=e.key,c=cards(),on=el('games').contains(document.activeElement),row=c[SEL];
+  var k=e.key,c=el('games').children,on=el('games').contains(document.activeElement);
   var step={ArrowRight:1,ArrowLeft:-1,ArrowDown:perRow(),ArrowUp:-perRow()}[k];
-  if(step){if(!on)pick(SEL);else if(SEL+step>=0&&SEL+step<c.length)pick(SEL+step)}
-  else if(k>='1'&&k<=String(c.length))pick(+k-1);
-  else if(k=='Enter'&&document.activeElement==row){var go=row.querySelector('.go');if(!go.disabled)go.click()}
-  else if((k=='i'||k=='I')&&row){var inv=on&&row.querySelector('.link');(inv||el('send')).click()}
-  else if(k=='p'||k=='P')el('play').click();
+  if(step&&!CODE){if(!on)pick(SEL);else if(SEL+step>=0&&SEL+step<c.length)pick(SEL+step)}
+  else if(!CODE&&k>='1'&&k<=String(c.length))pick(+k-1);
+  else if(k=='Enter'&&(on||document.activeElement==document.body)){if(!el('go').disabled)el('go').click()}
+  else if(k=='Escape'&&CODE){CODE=false;draw()}
+  else if((k=='i'||k=='I')&&CODE)el('send').click();
   else return false;
   e.preventDefault();return true;
 }
 document.addEventListener('keydown',key);
-if(DESK)el('play').textContent='Play on this computer';
+if(DESK){el('too').textContent='Play on this computer too'}
 setInterval(function(){   // awake: a blink now and then
   var e=el('face');if(!window.pixSvg||e.getAttribute('data-face')!='awake'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   e.innerHTML=pixSvg(PIXELS.faces.blink,70);setTimeout(function(){if(e.getAttribute('data-face')=='awake')e.innerHTML=pixSvg(PIXELS.faces.awake,70)},160);
@@ -99,7 +143,6 @@ function update(s){
   N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';
   if(window.pixSvg){var f=names.length?'awake':'bored',e=el('face');if(e.getAttribute('data-face')!=f){e.setAttribute('data-face',f);e.innerHTML=pixSvg(PIXELS.faces[f],70)}
     if(!el('logo').firstChild)el('logo').innerHTML=pixLogo(7)}
-  el('send').classList.toggle('on',N<2);el('play').classList.toggle('on',N>=2);   // one filled button: first bring people in, then play
   draw();
 }
 draw();

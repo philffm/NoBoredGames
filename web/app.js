@@ -10,7 +10,7 @@ const room = params.get('join');
 const QUICK = { fourrow: ['Four in a Row', 2], tilewords: ['Tilewords', 2], talk: ['Tell me more', 2], likely: ['Most likely to', 2], rather: ['Would you rather', 2], spy: ['Imposter', 3], backspin: ['Backspin', 1] };
 const play = QUICK[params.get('play')] ? params.get('play') : null;
 const script = (doc, code) => { const s = doc.createElement('script'); s.textContent = code; doc.body.appendChild(s); };
-const quickScript = async extra => 'window.QUICK=' + JSON.stringify({ game: play, name: QUICK[play][0], min: QUICK[play][1], ...extra }).replace(/</g, '\\u003c') + ';\n' + await load('quick.js');
+const quickScript = async (game, extra) => 'window.QUICK=' + JSON.stringify({ game, name: QUICK[game][0], min: QUICK[game][1], ...extra }).replace(/</g, '\\u003c') + ';\n' + await load('quick.js');
 const note = document.getElementById('note');
 const frames = document.getElementById('frames');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -36,23 +36,6 @@ function frame(html, send, after, doc) {
   if (after) f.onload = () => after(f);
   frames.appendChild(f);
   return f;
-}
-// next to each game on the table's screen: an invitation to this table, for that game (a text button, 44 px and more)
-function gameLinks(doc, invite) {
-  const add = () => doc.querySelectorAll('#games .row').forEach(row => {
-    const start = row.querySelector('button.go'), m = /start\('(\w+)'\)/.exec(start?.getAttribute('onclick') || '');
-    if (!m || row.querySelector('.link')) return;
-    const b = doc.createElement('button');
-    b.className = 'link'; b.textContent = 'Invite'; b.setAttribute('aria-label', 'Invite to ' + QUICK[m[1]][0]);
-    b.onclick = () => {
-      const url = invite + '&play=' + m[1], text = 'Play ' + QUICK[m[1]][0] + ' with me (same Wi-Fi)';
-      if (navigator.share) navigator.share({ text, url }).catch(() => {});
-      else navigator.clipboard.writeText(url).then(() => { b.textContent = 'Link copied'; }, () => prompt('The invitation', url));
-    };
-    row.insertBefore(b, start);
-  });
-  new MutationObserver(add).observe(doc.body, { childList: true, subtree: true });
-  add();
 }
 const chosen = document.getElementById('lang');
 chosen.value = localStorage.lang || ((navigator.language || '').startsWith('de') ? 'de' : 'en');
@@ -122,7 +105,7 @@ async function guest() {
   let link = await peer.join(room, gone), busy = false, missed = 0, rejoining = false;
   const send = (m, p, b) => link(m, p, b);   // the frame keeps this; after a new connection it goes there
   note.remove();
-  const extra = play && await quickScript({ host: false }), tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js');
+  const extra = play && await quickScript(play, { host: false }), tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js');
   frame(text(await send('GET', '/')), send, f => { script(f.contentDocument, tidy); if (extra) script(f.contentDocument, extra); }, 'page');
   // The table sleeps when its phone locks or another app is in front: say so at once, and come back by itself.
   const away = document.getElementById('away');
@@ -165,13 +148,6 @@ async function hostSide() {
   const words = await load('pixels.js') + await load('i18n.js');
   const screen = frame(hostHtml.replace('/*KINDS*/', kinds), local, f => {
     script(f.contentDocument, words);
-    f.contentDocument.addEventListener('click', e => {
-      const a = e.target.closest('a[href="/"]');
-      if (!a) return;
-      e.preventDefault();
-      show(true);
-    });
-    gameLinks(f.contentDocument, base + '#join=' + code);
     if (play) show(true);
     setInterval(() => f.contentWindow.update && f.contentWindow.update({ url, qr, table: table.read('/g/table') || '' }), 1000);
   }, 'table');
@@ -180,9 +156,14 @@ async function hostSide() {
     if (screen.hidden || !about.hidden || e.target !== document.body) return;
     if (screen.contentWindow.key?.(e)) screen.contentWindow.focus();
   });   // the back button in the host's bar on the players' page
-  async function show(playing) {
+  // Start now on one device: the players' page on this phone, set up for that game. Without a game: just go there.
+  window.playHere = async game => {
+    if (game && player) { player.remove(); player = null; }
+    await show(true, game);
+  };
+  async function show(playing, game) {
     if (playing && !player) {
-      const extra = play ? await quickScript({ host: true, url, qr }) : '', tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js');
+      const extra = game ? await quickScript(game, { host: true, solo: true }) : play ? await quickScript(play, { host: true, url, qr }) : '', tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js');
       player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, tidy); script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); }, 'page');
     }
     screen.hidden = playing; if (player) player.hidden = !playing;

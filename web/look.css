@@ -35,12 +35,12 @@ html[data-os=ios] small{color:#6d6d72}
 
 /* buttons: the filled one is a black capsule; the others grey capsules */
 html[data-os=ios] button{border:0;border-radius:999px;min-height:44px;font-weight:600}
-html[data-os=ios] button.ghost,html[data-os=ios] button.heart,html[data-os=ios][data-doc=table] button,html[data-os=ios] .cols button{background:#e3e3e8;color:#000}
-html[data-os=ios] button.heart.on,html[data-os=ios][data-doc=table] button.on{background:#000;color:#fff}
+html[data-os=ios] button.ghost,html[data-os=ios] button.heart,html[data-os=ios] .cols button{background:#e3e3e8;color:#000}
+html[data-os=ios] button.heart.on{background:#000;color:#fff}
 html[data-os=ios] .slot{background:#fff;color:#000;border:1.5px dashed #000}
 html[data-os=ios] .chip .x{background:none;color:#000;min-height:44px;min-width:44px;margin:-12px -12px -12px -6px;padding:0}
 html[data-os=ios] .chip .x.ask{border:1px solid #000;padding:0 8px}
-html[data-os=ios]:not([data-doc=main]) h1 .how,html[data-os=ios] .addlink,html[data-os=ios] button.link,html[data-os=ios][data-doc=table] button.link{background:none;color:#000;text-decoration:none;font-weight:600;border-radius:0}
+html[data-os=ios]:not([data-doc=main]) h1 .how,html[data-os=ios] .addlink,html[data-os=ios] button.link.link{background:none;color:#000;text-decoration:none;font-weight:600;border-radius:0}
 html[data-os=ios]:not([data-doc=main]) h1 .how{font-size:15px}
 html[data-os=ios] a.save{border:0;border-radius:999px;background:#e3e3e8}
 html[data-os=ios] input{border:0;border-radius:10px;background:#fff;min-height:44px}
@@ -84,13 +84,6 @@ html[data-os=ios][data-doc=table] #join{background:#fff;border-radius:14px;paddi
 html[data-os=ios][data-doc=table] #join p{margin:8px 0}
 html[data-os=ios][data-doc=table] #send{min-height:50px;padding:0 28px}
 html[data-os=ios][data-doc=table] #who{text-align:left;font-size:13px;color:#6d6d72;margin:22px 16px 6px}
-html[data-os=ios][data-doc=table] .btn{border:0;border-radius:999px;background:#e3e3e8;min-height:50px;display:flex;align-items:center;justify-content:center;font-weight:600}
-html[data-os=ios][data-doc=table] .btn.on{background:#000;color:#fff}
-html[data-os=ios][data-doc=table] #games{background:#fff;border-radius:14px;padding:0 6px 0 16px;margin-top:8px}
-html[data-os=ios][data-doc=table] #games .row{border-bottom:0;border-top:.5px solid #c6c6c8;min-height:56px;padding:6px 0}
-html[data-os=ios][data-doc=table] #games .row:first-child{border-top:0}
-html[data-os=ios][data-doc=table] #games .row b{font-weight:600}
-html[data-os=ios][data-doc=table] #games button.go{padding:6px 16px}
 html[data-os=ios][data-doc=table] .sub{color:#6d6d72}
 html[data-os=ios][data-doc=table] #radio select{border:0;border-radius:10px;background:#fff;min-height:44px}
 html[data-os=ios][data-doc=table] #err:not(:empty){border:0;background:#fff;border-radius:12px;box-shadow:inset 0 0 0 2px #b4461c}
@@ -127,13 +120,13 @@ html[data-os=android] small{color:#49454f}
 
 /* buttons: filled and outlined, fully rounded, 48 dp to touch */
 html[data-os=android] button{border:0;border-radius:24px;min-height:48px;font-weight:500;letter-spacing:.01em}
-html[data-os=android] button.ghost,html[data-os=android] button.heart,html[data-os=android][data-doc=table] button,html[data-os=android] .cols button{background:#fff;color:#000;border:1px solid #79747e}
-html[data-os=android] button.heart.on,html[data-os=android][data-doc=table] button.on{background:#000;color:#fff;border-color:#000}
+html[data-os=android] button.ghost,html[data-os=android] button.heart,html[data-os=android] .cols button{background:#fff;color:#000;border:1px solid #79747e}
+html[data-os=android] button.heart.on{background:#000;color:#fff;border-color:#000}
 html[data-os=android] .cols button{border-radius:12px}
 html[data-os=android] .slot{background:#fff;color:#000;border:1px dashed #000;border-radius:12px}
 html[data-os=android] .chip .x{background:none;border:0;color:#000;min-height:48px;min-width:48px;margin:-14px -14px -14px -8px;padding:0}
 html[data-os=android] .chip .x.ask{border:1px solid #79747e;padding:0 8px}
-html[data-os=android]:not([data-doc=main]) h1 .how,html[data-os=android] .addlink,html[data-os=android] button.link,html[data-os=android][data-doc=table] button.link{background:none;border:0;color:#000;text-decoration:none;font-weight:500;border-radius:24px;min-height:48px}
+html[data-os=android]:not([data-doc=main]) h1 .how,html[data-os=android] .addlink,html[data-os=android] button.link.link{background:none;border:0;color:#000;text-decoration:none;font-weight:500;border-radius:24px;min-height:48px}
 html[data-os=android] a.save{border:1px solid #79747e;border-radius:24px}
 html[data-os=android] input{border:1px solid #79747e;border-radius:4px;background:transparent;min-height:56px;padding:0 16px}
 html[data-os=android] input:focus{outline:0;border:2px solid #000;padding:0 15px}
@@ -180,12 +173,6 @@ html[data-os=android][data-doc=table] #join p{margin:6px 0}
 html[data-os=android][data-doc=table] #send{position:fixed;right:16px;bottom:20px;z-index:3;min-height:56px;padding:0 20px;border-radius:16px;border:0;background:#fff;color:#000;box-shadow:0 3px 6px rgba(0,0,0,.25),0 0 0 1px #c4c4c4 inset}
 html[data-os=android][data-doc=table] #send.on{background:#000;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
 html[data-os=android][data-doc=table] #who{text-align:left;font-size:14px;font-weight:500;margin:18px 0 6px}
-html[data-os=android][data-doc=table] .btn{border:1px solid #79747e;border-radius:24px;min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:500}
-html[data-os=android][data-doc=table] .btn.on{background:#000;color:#fff;border-color:#000}
-html[data-os=android][data-doc=table] #games .row{border-bottom:0;border-top:1px solid #dadada;min-height:64px;padding:6px 0}
-html[data-os=android][data-doc=table] #games .row:first-child{border-top:0}
-html[data-os=android][data-doc=table] #games .row b{font-weight:500;font-size:16px}
-html[data-os=android][data-doc=table] #games button.go{padding:0 18px}
 html[data-os=android][data-doc=table] .sub{color:#49454f}
 html[data-os=android][data-doc=table] #radio select{border:1px solid #79747e;border-radius:4px;background:#fff;min-height:48px}
 html[data-os=android][data-doc=table] #err:not(:empty){border-radius:12px}
@@ -199,38 +186,20 @@ html[data-os=android] #hostbar select{min-height:48px}
 /* ============================================================== a computer: two halves, the table left, the games right */
 @media (min-width:940px){
 html[data-os=desktop] :focus-visible{outline:4px solid #b4461c;outline-offset:2px}
-html[data-os=desktop][data-doc=table] body{display:grid;grid-template-columns:420px minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;min-height:100vh;margin:0;padding:0;box-sizing:border-box;
-  background:linear-gradient(90deg,#111 420px,#fff 420px);align-content:start}
-html[data-os=desktop][data-doc=table] body>*:not(.kinds){grid-column:1;color:#fff;margin:0;padding:0 36px}
+html[data-os=desktop][data-doc=table] body{max-width:1040px;margin:0 auto;padding:8px 32px 0}
 html[data-os=desktop][data-doc=table] h1{display:none}
-html[data-os=desktop][data-doc=table] #logo{display:block;padding:64px 36px 8px}
-html[data-os=desktop][data-doc=table] #join .c{margin:14px 0}
-html[data-os=desktop][data-doc=table] #qr{background:#fff;width:230px;padding:10px}
-html[data-os=desktop][data-doc=table] #guests{justify-content:flex-start;margin:8px 0 6px}
-html[data-os=desktop][data-doc=table] #play,html[data-os=desktop][data-doc=table] #end,html[data-os=desktop][data-doc=table] #join button{border-color:#fff;border-radius:0}
-html[data-os=desktop][data-doc=table] #join button{background:#111;color:#fff}
-html[data-os=desktop][data-doc=table] #join button.on{background:#fff;color:#111}
-html[data-os=desktop][data-doc=table] #play,html[data-os=desktop][data-doc=table] #end{width:auto;margin:8px 36px;padding:10px 16px;background:#111;color:#fff}
-html[data-os=desktop][data-doc=table] #play.on{background:#fff;color:#111}
-html[data-os=desktop][data-doc=table] #radio{padding-bottom:12px}
-html[data-os=desktop][data-doc=table] #err{margin:0 36px;padding:8px 12px}html[data-os=desktop][data-doc=table] #err:empty{display:none}
-html[data-os=desktop][data-doc=table] #games{grid-column:2;grid-row:1/-1;color:#111;padding:72px 36px 36px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px;align-content:start}
-html[data-os=desktop][data-doc=table] #games .row{flex-wrap:wrap;align-content:flex-start;border:4px solid #111;box-shadow:8px 8px 0 #111;padding:16px;gap:8px;min-height:190px;box-sizing:border-box}
-html[data-os=desktop][data-doc=table] #games .row:hover{box-shadow:8px 8px 0 #b4461c;transform:translate(-2px,-2px)}
-html[data-os=desktop][data-doc=table] #games .row svg{width:66px;height:66px;margin:0}
-html[data-os=desktop][data-doc=table] #games .row>span{flex:1 0 100%;font-size:19px}
-html[data-os=desktop][data-doc=table] #games .row button{border-radius:0;margin-left:auto}
-html[data-os=desktop][data-doc=table] #games .row .link{margin-left:0}
-html[data-os=desktop][data-doc=table] #games .row:focus-within{outline:5px solid #b4461c;outline-offset:3px;box-shadow:8px 8px 0 #b4461c}
-html[data-os=desktop][data-doc=table] #keys{display:block;grid-column:2;grid-row:8;align-self:end;color:#111;font-size:14px;padding:0 36px 24px}
-html[data-os=desktop][data-doc=table] #games{grid-row:1/8}
+html[data-os=desktop][data-doc=table] #logo{display:block;padding:24px 0 16px}html[data-os=desktop][data-doc=table] #logo svg{height:64px;width:auto}
+html[data-os=desktop][data-doc=table] #games{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+html[data-os=desktop][data-doc=table] .tile{min-height:92px}html[data-os=desktop][data-doc=table] .tile b{font-size:17px}
+html[data-os=desktop][data-doc=table] .tile:hover{box-shadow:5px 5px 0 #b4461c}
+html[data-os=desktop][data-doc=table] #keys{display:block;font-size:14px;color:#555}
 }
 
 /* a little life, in pixel steps; none for who asked for less motion */
 @media (prefers-reduced-motion:no-preference){
   #logo rect[fill="#b4461c"]{animation:cursor 1.2s steps(1) infinite}
   @keyframes cursor{50%{opacity:0}}
-  html[data-doc=table] #games .row:hover>svg,html[data-doc=table] #games .row:focus-within>svg{animation:hop .45s steps(2) 2}
+  html[data-doc=table] #games .tile:hover>svg,html[data-doc=table] #games .tile:focus>svg{animation:hop .45s steps(2) 2}
   @keyframes hop{50%{transform:translateY(-6px)}}
 }
 
