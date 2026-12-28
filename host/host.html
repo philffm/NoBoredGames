@@ -24,6 +24,7 @@ select{font:inherit;padding:6px}
 #games .tile,#picked{border-radius:12px}
 .tile{display:flex;align-items:center;gap:10px;text-align:left;min-height:60px;padding:8px 10px;line-height:1.2}
 .tile b{display:block;font-size:14px}.tile .sub{font-weight:400}.tile svg{flex:none}
+.tile .likes{margin-left:auto;font-style:normal;font-weight:800;font-size:13px;color:#b4461c;white-space:nowrap}
 #games .tile[aria-pressed=true]{border:4px solid #b4461c;padding:6px 8px}
 #bar{position:sticky;bottom:0;background:inherit;display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:center;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:8px}
 #hint{font-size:12px;line-height:1.3;color:#555}#hint b{display:block;color:#000}
@@ -65,11 +66,12 @@ function el(i){return document.getElementById(i)}
 kindSelect(el('kind'));
 el('kind').onchange=function(){localStorage.kind=this.value;if(GAME=='backspin'){post('backspin','to-'+this.value);el('note').textContent=' from the next song'}else el('note').textContent=''};
 var SEL=0,HERE=false;   // the game chosen; whether somebody at this device sits at the table
+var LIKES={},PICKED=false;   // hearts per game; whether the game was chosen by hand
 var SPAN={backspin:'1+',fourrow:'2',tilewords:'2–4',talk:'2–4',likely:'2–4',rather:'2–4',spy:'3–4'};
 function icon(id){return window.pixSvg?pixSvg(PIXELS.icons[id],33):''}
 function draw(){
   var h='';
-  GAMES.forEach(function(g,i){h+='<button class="tile" data-i="'+i+'" aria-pressed="'+(i==SEL)+'">'+icon(g[0])+'<span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running':SPAN[g[0]]+' players')+'</small></span></button>'});
+  GAMES.forEach(function(g,i){h+='<button class="tile" data-i="'+i+'" aria-pressed="'+(i==SEL)+'">'+icon(g[0])+'<span><b>'+g[1]+'</b><small class="sub">'+(GAME==g[0]?'running':SPAN[g[0]]+' players')+'</small></span>'+(LIKES[g[0]]?'<em class="likes" aria-label="'+LIKES[g[0]]+' hearts">&#9829; '+LIKES[g[0]]+'</em>':'')+'</button>'});
   if(h!=LIST){var had=el('games').contains(document.activeElement);el('games').innerHTML=LIST=h;if(had)pick(SEL)}
   var g=GAMES[SEL],run=GAME!='none';
   el('end').hidden=!run;el('hint').hidden=run;el('radio').hidden=GAME!='backspin';el('too').hidden=!N||HERE;
@@ -77,8 +79,8 @@ function draw(){
   var t='<b>'+g[1]+'</b><span>'+line+'</span>';if(el('hint')._h!=t)el('hint').innerHTML=el('hint')._h=t;
   var label=run?'Open the game':'Start now';if(el('go')._h!=label)el('go').textContent=el('go')._h=label;
 }
-function pick(i){var c=el('games').children;if(!c.length)return;SEL=(i+c.length)%c.length;draw();el('games').children[SEL].focus()}
-el('games').addEventListener('click',function(e){var t=e.target.closest('.tile');if(t){SEL=+t.getAttribute('data-i');draw();el('games').children[SEL].focus()}});
+function pick(i){var c=el('games').children;if(!c.length)return;PICKED=true;SEL=(i+c.length)%c.length;draw();el('games').children[SEL].focus()}
+el('games').addEventListener('click',function(e){var t=e.target.closest('.tile');if(t){PICKED=true;SEL=+t.getAttribute('data-i');draw();el('games').children[SEL].focus()}});
 el('too').onclick=function(){parent.playHere&&parent.playHere()};
 el('qr').onclick=function(){el('join').classList.toggle('big')};
 el('qr').onkeydown=function(e){if(e.key=='Enter'){e.stopPropagation();this.onclick()}};
@@ -132,6 +134,10 @@ function update(s){
   var names=[],m=/^game (\S+)/m.exec(s.table||'');GAME=m?m[1]:'none';
   HERE=!!s.here;
   (s.table||'').split('\n').forEach(function(l){var p=/^p (\d+) \S+ (.*)$/.exec(l);if(p)names.push(p[2])});
+  // "likes a b c d e f g" in the server's order of games; until a game is chosen by hand, the most wanted is preselected
+  var lk=/^likes (.*)$/m.exec(s.table||''),ids=['fourrow','tilewords','talk','likely','rather','spy','backspin'];
+  LIKES={};if(lk)lk[1].split(' ').forEach(function(n,i){LIKES[ids[i]]=+n});
+  if(!PICKED){var best=0;GAMES.forEach(function(g,i){if((LIKES[g[0]]||0)>(LIKES[GAMES[best][0]]||0))best=i});SEL=best}
   N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';
   if(window.pixSvg){var f=names.length?'awake':'bored',e=el('face');if(e.getAttribute('data-face')!=f){e.setAttribute('data-face',f);e.innerHTML=pixSvg(PIXELS.faces[f],34)}
     if(!el('logo').firstChild)el('logo').innerHTML=pixLogo(7)}
