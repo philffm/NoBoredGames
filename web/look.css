@@ -233,3 +233,6 @@ html[data-os=desktop][data-doc=table] #games{grid-row:1/8}
   html[data-doc=table] #games .row:hover>svg,html[data-doc=table] #games .row:focus-within>svg{animation:hop .45s steps(2) 2}
   @keyframes hop{50%{transform:translateY(-6px)}}
 }
+
+/* the genre sheet's one accent button keeps its colour in every look */
+html[data-os] .kinds .foot button.go{background:#b4461c;color:#fff}
