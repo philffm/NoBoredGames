@@ -8,13 +8,13 @@ and nothing to install for the guests.
 This is the games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) without the Kindle, in the
 browser.
 
-Games: Four in a Row, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, Backspin.
+Games: Four in a Row, Chess, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, Backspin.
 
 ## Links
 
 - `…/NoBoredGames/` sets up a table for all games.
 - `…/NoBoredGames/#play=tilewords` sets up a table for one game, with the invitation and a Start button (`fourrow`,
-  `tilewords`, `talk`, `likely`, `rather`, `spy`, `backspin`).
+  `chess`, `tilewords`, `talk`, `likely`, `rather`, `spy`, `backspin`).
 - `…#join=<secret>&play=tilewords` brings others to a table that is already open, for that game.
 
 How it works: [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md). Design rules: [`docs/DESIGN.md`](docs/DESIGN.md). What the web version sends where: `web/privacy.html`.

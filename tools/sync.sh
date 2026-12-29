@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 K=${KINDLE_REPO:-../kindle-palmos-repo}
-for f in games.c party.h talk.h; do cp "$K/pumpkinos-kindle/games/$f" core/; done
+for f in games.c chess.h party.h talk.h; do cp "$K/pumpkinos-kindle/games/$f" core/; done
 cp "$K/apps/Mastodon/qrcodegen.c" "$K/apps/Mastodon/qrcodegen.h" core/
 python3 -I tools/mkpage.py "$K/pumpkinos-kindle/games/page.html"
 echo "$(git -C "$K" rev-parse --short HEAD)" > core/SOURCE

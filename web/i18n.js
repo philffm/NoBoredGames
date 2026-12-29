@@ -3,7 +3,7 @@
 // which on the table's phone is also the language of the questions.
 (function(){
   if(window.i18n)return;
-  var games={'Four in a Row':'Vier in einer Reihe','Tilewords':'Tilewords','Tell me more':'Erzähl mehr','Most likely to':'Wer am ehesten','Would you rather':'Was wäre dir lieber','Imposter':'Imposter','Backspin':'Backspin'};
+  var games={'Four in a Row':'Vier in einer Reihe','Tilewords':'Tilewords','Tell me more':'Erzähl mehr','Most likely to':'Wer am ehesten','Would you rather':'Was wäre dir lieber','Imposter':'Imposter','Backspin':'Backspin','Chess':'Schach'};
   var de={
     'Games':'Spiele','Join the table.':'Setz dich an den Tisch.','Join':'Mitmachen','At the table':'Am Tisch','Your name':'Dein Name','Name of the next player':'Name der nächsten Person',
     'What shall we play?':'Was spielen wir?','two players, the others watch':'zu zweit, die anderen schauen zu','words on a shared board, 2 to 4 players':'Wörter auf einem Brett, 2 bis 4',
@@ -35,6 +35,10 @@
     'The table is gone':'Der Tisch ist weg','The table does not answer: is it still open?':'Der Tisch antwortet nicht. Ist er noch offen?','No direct connection: are you on the same Wi-Fi?':'Keine direkte Verbindung. Selbes WLAN?','Cannot reach the message brokers: is this phone online?':'Keine Verbindung zum Vermittler. Ist das Handy online?',
     'type a name':'Gib einen Namen ein','the table is full':'Der Tisch ist voll','no song found, try again':'Kein Song gefunden, nochmal versuchen','it is not your turn':'Du bist nicht dran','join first':'Erst mitmachen','talk first, the vote comes next':'Erst reden, dann abstimmen','this round is over':'Die Runde ist vorbei','pick somebody else':'Wähle jemand anderen','nobody at the table yet':'Noch niemand am Tisch','only the host moves on':'Nur der Gastgeber geht weiter','only the host picks the deck':'Nur der Gastgeber wählt den Stapel','only the host starts a game':'Nur der Gastgeber startet ein Spiel','only the host starts it':'Nur der Gastgeber startet es','only the host removes others':'Nur der Gastgeber entfernt andere','that name is taken':'Der Name ist schon vergeben',
     'no answer from the table, try again':'Keine Antwort vom Tisch, nochmal versuchen','No song this time':'Diesmal kein Song','the radio helper does not answer':'Das Radio antwortet nicht','the radio helper does not answer':'Das Radio antwortet nicht',
+    'Chess needs two players':'Schach braucht zwei','Checkmate':'Schachmatt','Check.':'Schach.','· you are white':'· du spielst Weiß','· you are black':'· du spielst Schwarz',
+    'your king is in check':'dein König steht im Schach','that piece cannot go there':'da darf die Figur nicht hin',
+    '♟ pawn':'♟ Bauer','♛︎ queen':'♛︎ Dame','♜︎ rook':'♜︎ Turm','♝︎ bishop':'♝︎ Läufer','♞︎ knight':'♞︎ Springer',
+    'Tap a piece, then one of the marked squares. White begins. The game is over at checkmate; with no move left and no check it is a draw. A pawn that reaches the far side can become a queen, rook, bishop or knight. Everybody after the first two watches.':'Erst eine Figur antippen, dann eines der markierten Felder. Weiß beginnt. Schachmatt beendet die Partie; kein Zug mehr und kein Schach ist ein Patt. Ein Bauer auf der letzten Reihe wird Dame, Turm, Läufer oder Springer. Alle nach den ersten beiden schauen zu.',
     'Four in a Row needs two players':'Vier in einer Reihe braucht zwei','Tilewords needs at least two players':'Tilewords braucht mindestens zwei','Tell me more needs at least two players':'Erzähl mehr braucht mindestens zwei','That was the last round.':'Das war die letzte Runde.','Vote: who is the imposter?':'Abstimmen: Wer ist der Imposter?','Everybody passed. Game over':'Alle haben gepasst. Spiel vorbei'
   };
   var more={
@@ -60,7 +64,7 @@
     [/^Waiting for (.+) to go on\.$/,function(m,n){return 'Warten, bis '+(n=='the host'?'der Gastgeber':n)+' weitermacht.'}],[/^Waiting for (.+) to try again\.$/,function(m,n){return 'Warten, bis '+(n=='the host'?'der Gastgeber':n)+' es nochmal versucht.'}],[/^(\d+) more players? needed$/,'noch $1 nötig'],[/^(\d+) at the table$/,'$1 am Tisch'],[/^(\d+) at the table\. The host starts the game\.$/,'$1 am Tisch. Der Tisch startet das Spiel.'],
     [/^Here: (.*)$/,'Da: $1'],[/^Start (.+)$/,function(m,n){return (games[n]||n)+' starten'}],[/^Round (\d+)$/,'Runde $1'],[/^Round (\d+) of (\d+) · (\d+) of (\d+) answered$/,'Runde $1 von $2 · $3 von $4 haben geantwortet'],
     [/^(.*) · Card (\d+)$/i,'$1 · Karte $2'],[/^(.*) \(you\)$/,'$1 (du)'],[/^(.*) \(watching\)$/,'$1 (schaut zu)'],[/^(\d+) in the bag$/,'$1 im Beutel'],[/^Speaking order: (.*)$/,'Reihenfolge: $1'],[/^Category: (.*)$/i,'Kategorie: $1'],
-    [/^(.*) wins$/,'$1 gewinnt'],[/^(.*) passed$/,'$1 hat gepasst'],[/^(.*) played (.+) for (\d+)$/,'$1 legt $2 für $3'],[/^(.*) left, the game ended\.$/,'$1 ist gegangen, das Spiel ist zu Ende.']
+    [/^Checkmate, (.*) wins$/,'Schachmatt, $1 gewinnt'],[/^(.*) wins$/,'$1 gewinnt'],[/^(.*) passed$/,'$1 hat gepasst'],[/^(.*) played (.+) for (\d+)$/,'$1 legt $2 für $3'],[/^(.*) left, the game ended\.$/,'$1 ist gegangen, das Spiel ist zu Ende.']
   ];
   var lang=function(){return localStorage.lang||((navigator.language||'').indexOf('de')==0?'de':'en')};
   function word(s){

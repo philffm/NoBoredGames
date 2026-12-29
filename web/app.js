@@ -7,7 +7,7 @@ import * as peer from './peer.js';
 const params = new URLSearchParams(location.hash.slice(1));
 const room = params.get('join');
 // a link to one game: #play=fourrow opens a table for it, #join=…&play=fourrow brings a guest to it
-const QUICK = { fourrow: ['Four in a Row', 2], tilewords: ['Tilewords', 2], talk: ['Tell me more', 2], likely: ['Most likely to', 2], rather: ['Would you rather', 2], spy: ['Imposter', 3], backspin: ['Backspin', 1] };
+const QUICK = { fourrow: ['Four in a Row', 2], tilewords: ['Tilewords', 2], chess: ['Chess', 2], talk: ['Tell me more', 2], likely: ['Most likely to', 2], rather: ['Would you rather', 2], spy: ['Imposter', 3], backspin: ['Backspin', 1] };
 const play = QUICK[params.get('play')] ? params.get('play') : null;
 const script = (doc, code) => { const s = doc.createElement('script'); s.textContent = code; doc.body.appendChild(s); };
 const quickScript = async (game, extra) => 'window.QUICK=' + JSON.stringify({ game, name: QUICK[game][0], min: QUICK[game][1], ...extra }).replace(/</g, '\\u003c') + ';\n' + await load('quick.js');

@@ -54,7 +54,7 @@ select{font:inherit;padding:6px}
 <p id="err" role="alert"></p>
 <div id="bar"><div id="hint"></div><button id="end" hidden onclick="start('none')">End the game</button><button id="go"></button></div>
 <script>
-var GAMES=[['backspin','Backspin',1],['fourrow','Four in a Row',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3]];
+var GAMES=[['backspin','Backspin',1],['fourrow','Four in a Row',2],['chess','Chess',2],['tilewords','Tilewords',2],['talk','Tell me more',2],['likely','Most likely to',2],['rather','Would you rather',2],['spy','Imposter',3]];
 var N=0,GAME='none',DRAWN='',LIST='',URL_='';
 document.getElementById('send').onclick=function(){
   var b=this.querySelector('span');
@@ -67,7 +67,7 @@ kindSelect(el('kind'));
 el('kind').onchange=function(){localStorage.kind=this.value;if(GAME=='backspin'){post('backspin','to-'+this.value);el('note').textContent=' from the next song'}else el('note').textContent=''};
 var SEL=0,HERE=false;   // the game chosen; whether somebody at this device sits at the table
 var LIKES={},PICKED=false;   // hearts per game; whether the game was chosen by hand
-var SPAN={backspin:'1+',fourrow:'2',tilewords:'2–4',talk:'2–4',likely:'2–4',rather:'2–4',spy:'3–4'};
+var SPAN={backspin:'1+',fourrow:'2',chess:'2',tilewords:'2–4',talk:'2–4',likely:'2–4',rather:'2–4',spy:'3–4'};
 function icon(id){return window.pixSvg?pixSvg(PIXELS.icons[id],33):''}
 function draw(){
   var h='';
@@ -108,7 +108,7 @@ function qr(rows){
   var k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,n+8,n+8);k.fillStyle='#000';
   for(y=0;y<n;y++)for(x=0;x<n;x++)if(l[y][x]=='1')k.fillRect(x+4,y+4,1,1);
 }
-// A computer has a keyboard: arrows move between the games, 1 to 7 pick one, Enter starts it, I invites.
+// A computer has a keyboard: arrows move between the games, 1 to 8 pick one, Enter starts it, I invites.
 var DESK=document.documentElement.getAttribute('data-os')=='desktop';
 function perRow(){var c=el('games').children,n=1;while(n<c.length&&c[n].offsetTop==c[0].offsetTop)n++;return n}
 function key(e){
@@ -135,7 +135,7 @@ function update(s){
   HERE=!!s.here;
   (s.table||'').split('\n').forEach(function(l){var p=/^p (\d+) \S+ (.*)$/.exec(l);if(p)names.push(p[2])});
   // "likes a b c d e f g" in the server's order of games; until a game is chosen by hand, the most wanted is preselected
-  var lk=/^likes (.*)$/m.exec(s.table||''),ids=['fourrow','tilewords','talk','likely','rather','spy','backspin'];
+  var lk=/^likes (.*)$/m.exec(s.table||''),ids=['fourrow','tilewords','talk','likely','rather','spy','backspin','chess'];
   LIKES={};if(lk)lk[1].split(' ').forEach(function(n,i){LIKES[ids[i]]=+n});
   if(!PICKED){var best=0;GAMES.forEach(function(g,i){if((LIKES[g[0]]||0)>(LIKES[GAMES[best][0]]||0))best=i});SEL=best}
   N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';
