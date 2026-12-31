@@ -23,17 +23,17 @@
     };
     go=document.createElement('button');
     var run=function(l){
-      fetch('/api/kstart',{method:'POST',body:'game='+Q.game+'&lang='+l+'&deck=4'})
+      fetch('/api/kstart',{method:'POST',body:'game='+Q.game+'&lang='+(Q.game=='bingo'?(localStorage.lang||'en')+'&mode='+l:l)+'&deck=4'})
         .then(function(r){return r.json()}).then(function(r){if(r.error)who.textContent=r.error});
     };
-    go.onclick=function(){if(Q.game=='backspin')pickKind(run);else run(localStorage.lang||'en')};
+    go.onclick=function(){if(Q.game=='backspin')pickKind(run);else if(Q.game=='bingo')pickBingo(run);else run(localStorage.lang||'en')};
     box.insertBefore(c,who);box.appendChild(send);box.appendChild(go);
   }
   if(Q.solo){   // one device: no code, only the Start button; a game for one needs no name either
     go=document.createElement('button');
     go.onclick=function(){
-      var run=function(l){fetch('/api/kstart',{method:'POST',body:'game='+Q.game+'&lang='+l+'&deck=4'}).then(function(r){return r.json()}).then(function(r){if(r.error)who.textContent=r.error})};
-      if(Q.game=='backspin')pickKind(run);else run(localStorage.lang||'en');
+      var run=function(l){fetch('/api/kstart',{method:'POST',body:'game='+Q.game+'&lang='+(Q.game=='bingo'?(localStorage.lang||'en')+'&mode='+l:l)+'&deck=4'}).then(function(r){return r.json()}).then(function(r){if(r.error)who.textContent=r.error})};
+      if(Q.game=='backspin')pickKind(run);else if(Q.game=='bingo')pickBingo(run);else run(localStorage.lang||'en');
     };
     box.appendChild(go);
   }

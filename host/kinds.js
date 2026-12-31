@@ -5,7 +5,12 @@ function kindSelect(sel){
 }
 // Backspin asks what to listen to when it is started, not before. A sheet over the page (look.css shapes it per phone):
 // a tap only chooses; "Let's go", two thirds of the bottom row, starts.
-function pickKind(then){
+// Bingo asks which kind: people for the squares, or questions about the year. The same sheet, two choices.
+function pickBingo(then){
+  pickKind(then,[['0','People'],['1','My year']],'Which Bingo?','bkind');
+}
+function pickKind(then,choices,question,key){
+  choices=choices||KINDS;key=key||'kind';
   if(!document.getElementById('kinds-css')){
     var css=document.createElement('style');css.id='kinds-css';
     css.textContent='.kinds{position:fixed;inset:0;background:#fff;overflow:auto;z-index:9;padding:44px 16px 0;text-align:center}'+
@@ -16,12 +21,12 @@ function pickKind(then){
     document.head.appendChild(css);
   }
   var back=document.createElement('div');back.className='kinds';back.setAttribute('role','dialog');
-  back.innerHTML='<b>What should the radio play?</b><div class="grid"></div><div class="foot"></div>';
-  var grid=back.querySelector('.grid'),foot=back.querySelector('.foot'),chosen=localStorage.kind||'any';
+  back.innerHTML='<b>'+(question||'What should the radio play?')+'</b><div class="grid"></div><div class="foot"></div>';
+  var grid=back.querySelector('.grid'),foot=back.querySelector('.foot'),chosen=localStorage[key]||choices[0][0];
   function button(to,text,cls,click){
     var b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=click;to.appendChild(b);return b;
   }
-  KINDS.forEach(function(k){
+  choices.forEach(function(k){
     var b=button(grid,k[1],k[0]==chosen?'on':'',function(){
       chosen=k[0];
       Array.prototype.forEach.call(grid.children,function(x){x.className=x==b?'on':'';x.setAttribute('aria-pressed',x==b)});
@@ -30,7 +35,7 @@ function pickKind(then){
   });
   function close(){back.remove()}
   button(foot,'Cancel','cancel',close);
-  var go=button(foot,"Let's go",'go',function(){close();localStorage.kind=chosen;then(chosen)});
+  var go=button(foot,"Let's go",'go',function(){close();localStorage[key]=chosen;then(chosen)});
   back.onkeydown=function(e){e.stopPropagation();if(e.key=='Escape')close()};
   document.body.appendChild(back);go.focus();
 }
