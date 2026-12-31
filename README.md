@@ -5,6 +5,8 @@ phone. No accounts, and nothing to install for the guests.
 
 Games: Four in a Row, Chess, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, Backspin, Bingo.
 
+![Game journey: start the table, scan, vote, play, next round](docs/game-journey.png)
+
 ## Three ways to play
 
 | | | |
@@ -18,6 +20,10 @@ Games: Four in a Row, Chess, Tilewords, Tell me more, Most likely to, Would you 
 <img src="koreader/docs/game-bingo-next.png" width="180" alt="Bingo at the table">
 <img src="koreader/docs/solo-list.png" width="180" alt="Games without phones">
 </p>
+
+![How it works: one table, everyone else joins in the browser](docs/system-overview.png)
+
+More in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 This repository holds the browser version and the KOReader plugin. The games server itself (`core/`) comes from
 Pocket Pumpkin.

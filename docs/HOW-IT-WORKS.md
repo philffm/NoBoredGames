@@ -1,5 +1,7 @@
 # How NoBoredGames works
 
+![How it works: one table, everyone else joins in the browser](system-overview.png)
+
 One phone is the table. It runs the whole game; the web server only hands out files.
 
 ## Architecture
