@@ -2,3 +2,7 @@ build/
 .DS_Store
 __pycache__/
 web/dist/
+koreader/dist/
+koreader/noboredgames.koplugin/bin/
+koreader/emu/shots/
+koreader/emu/shots-*/

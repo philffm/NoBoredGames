@@ -23,6 +23,7 @@ How it works: [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md). Design rules: [`do
 
     tools/sync.sh                      # take the games server from a Pocket Pumpkin checkout next to this one
     web/build.sh                       # -> web/dist/: static files for any https server (needs zig or pip ziglang)
+    koreader/build.sh                  # -> koreader/dist/noboredgames.koplugin.zip: the KOReader plugin (needs zig)
 
 `core/` is a copy of the Kindle server: change the games there, then run `tools/sync.sh`.
 
@@ -45,6 +46,11 @@ ciphertext, the connecting IP addresses and the time.
 - The web version plays the clips but offers no saving. The music belongs to its owners.
 - Beside the hand-picked stations in `core/stations.txt`, every deployment (and a weekly run) collects more from
   radio-browser.info (`tools/stations.py`): only those that name the current song and allow a web page to read them.
+
+## On an e-reader with KOReader
+
+`koreader/` is a KOReader plugin: the reader is the table (the same games server, built for its processor), phones join
+by its QR code. Without phones, some games are played on the reader itself. See [`koreader/README.md`](koreader/README.md).
 
 ## Not in this version
 
