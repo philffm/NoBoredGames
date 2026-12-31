@@ -1,8 +1,9 @@
 # Design: the phone's own look, the same rules everywhere
 
 NoBoredGames comes from Pocket Pumpkin, whose screens follow Palm OS on an e-ink Kindle. In the browser each phone
-gets the look its owner already knows: **iPhone and iPad look like iOS, Android phones like Material 3, a computer keeps
-the Palm look.** What makes it NoBoredGames stays the same in all three.
+gets the look its owner already knows: **iPhone and iPad look like iOS, Android phones like Material 3, a computer is the
+table's big screen** (a bar on top, what runs big on the left, the code and the people on the right; its players' page
+keeps the Palm look). What makes it NoBoredGames stays the same in all of them.
 
 ## The same in every look
 
