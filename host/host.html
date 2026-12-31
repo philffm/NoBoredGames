@@ -32,10 +32,14 @@ select{font:inherit;padding:6px}
 #bar #end{font-size:14px;padding:8px}
 #too{display:block;margin:4px auto 0;border:0;background:none;text-decoration:underline;min-height:44px}
 #logo{display:none}#keys{display:none}
+#now,#live,#ppl{display:none}   /* the big screen of a computer (look.css): what runs, and who is at the table */
+.dot{display:inline-block;width:18px;height:18px;border:2px solid #000;box-sizing:border-box;flex:none}
+.s1{border-radius:50%;background:#000}.s2{border-radius:50%;background:#fff}.s3{background:repeating-linear-gradient(45deg,#000 0 2px,#fff 2px 5px)}.s4{background:#000}
 [hidden]{display:none!important}   /* .wide would show a hidden button */
 </style></head><body>
 <h1><b>NoBoredGames</b></h1>
 <div id="logo" data-own></div>
+<p id="now"></p>
 <div class="card" id="join">
 <canvas id="qr" width="1" height="1" role="button" tabindex="0" aria-label="Code to join, tap to enlarge"></canvas>
 <div class="say">
@@ -45,6 +49,8 @@ select{font:inherit;padding:6px}
 <div id="guests"><span id="face" data-own></span><p id="who">Nobody here yet</p></div>
 </div>
 </div>
+<div id="ppl"></div>
+<div id="live"><p id="lk"></p><h2 id="lq"></h2><p id="lt"></p><div id="lpast"></div><p id="lbtn"><button id="lnext">Draw the next question</button></p></div>
 <div id="start">
 <p id="radio" hidden>Radio: <select id="kind"></select><small id="note"></small></p>
 <div id="games"></div>
@@ -129,6 +135,49 @@ setInterval(function(){   // awake: a blink now and then
   var e=el('face');if(!window.pixSvg||e.getAttribute('data-face')!='awake'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   e.innerHTML=pixSvg(PIXELS.faces.blink,34);setTimeout(function(){if(e.getAttribute('data-face')=='awake')e.innerHTML=pixSvg(PIXELS.faces.awake,34)},160);
 },3800);
+// A computer's big screen shows what runs: the drawn question of Bingo big, otherwise the card, the prompt or the message.
+var NAMES={fourrow:'Four in a Row',tilewords:'Tilewords',talk:'Tell me more',likely:'Most likely to',rather:'Would you rather',spy:'Imposter',backspin:'Backspin',chess:'Chess',bingo:'Bingo'};
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function put(id,h){var e=el(id);if(e._h!==h){e.innerHTML=e._h=h}}
+function live(t){
+  var v=function(k){var m=new RegExp('^'+k+' (.*)$','m').exec(t);return m?m[1]:''};
+  var run=GAME!='none',bingo=GAME=='bingo',year=bingo&&v('bmode')=='1',r=v('round').split(' '),over=+v('over'),msg=v('msg');
+  document.body.classList.toggle('running',run);
+  put('now',run?esc(NAMES[GAME]||GAME)+(bingo?' · <span>'+(year?'My year':'People')+'</span>':''):'');
+  if(!run)return;
+  var kick='',big='',line='',past='';
+  if(year){
+    kick=+r[0]?'<span>Drawn · question '+r[0]+' of '+r[1]+'</span>':'';
+    big=over?msg:v('prompt')||'No question yet';
+    line=over?'':v('teller')?'<span class="pill">tells now</span><b>'+esc(v('teller'))+'</b> <span>ticked it first and tells.</span>':'<span>Whoever has something ticks it on their phone.</span>';
+    t.split('\n').forEach(function(l){var m=/^drawn (\d+) (.*)$/.exec(l);if(m)past+='<li><span>'+m[1]+'</span>'+esc(m[2])+'</li>'});
+    if(past)past='<h3>Drawn before</h3><ol>'+past+'</ol>';
+  }else if(bingo){kick='<span>Bingo</span>';big=over?msg:'Find somebody for every square.';line=over?'':msg?'<span>'+esc(msg)+'</span>':'<span>Whoever names you asks on their phone; you say yes on yours.</span>'}
+  else{
+    kick='<span>'+esc(NAMES[GAME]||GAME)+'</span>'+(+r[1]?' · <span>Round '+r[0]+' of '+r[1]+'</span>':'');
+    big=v('card')||v('prompt')||msg||'Playing on the phones';
+    line=(v('card')||v('prompt'))&&msg?'<span>'+esc(msg)+'</span>':'';
+  }
+  put('lk',kick);put('lq',esc(big));put('lt',line);put('lpast',past);
+  el('lbtn').hidden=!year||!!over;
+  var left=year&&+r[0]>=+r[1];el('lnext').disabled=left;el('lnext').textContent=left?'No questions left':'Draw the next question';
+}
+el('lnext').onclick=function(){el('err').textContent='';fetch('/api/knext',{method:'POST',body:''}).then(function(r){return r.json()}).then(function(r){el('err').textContent=r.error||''}).catch(function(){el('err').textContent='The table does not answer.'})};
+// who is at the table, by the shape of their seat; Bingo adds each card's filled squares
+function people(t){
+  var rows='',watch=0,marks={};
+  t.split('\n').forEach(function(l){var m=/^bgmarks (\d) (\d+)$/.exec(l);if(m)marks[m[1]]=+m[2]});
+  t.split('\n').forEach(function(l){
+    var p=/^p (\d+) (\S+) (.*)$/.exec(l);if(!p)return;
+    if(p[1]=='0'){watch++;return}
+    var grid='',k,score='';
+    if(GAME=='bingo'){for(k=0;k<16;k++)grid+='<i'+((marks[p[1]]>>k)&1?' class="on"':'')+'></i>';grid='<span class="mini" aria-hidden="true">'+grid+'</span>';score='<em><b>'+p[2]+'</b> <span>of 16</span></em>'}
+    else if(GAME!='none'&&+p[2])score='<em><b>'+p[2]+'</b></em>';
+    rows+='<li><span class="dot s'+p[1]+'"></span><b class="nm">'+esc(p[3])+'</b>'+grid+score+'</li>';
+  });
+  document.body.classList.toggle('ppl',!!rows);
+  put('ppl',rows?'<h3><span>At the table</span>'+(GAME=='bingo'?'<small>four in a line win</small>':'')+'</h3><ul>'+rows+'</ul>'+(watch?'<p class="sub">'+watch+' watching</p>':''):'');
+}
 // app.js calls this once a second: {url, qr, table}
 function update(s){
   URL_=s.url;qr(s.qr);
@@ -142,6 +191,7 @@ function update(s){
   N=names.length;el('who').textContent=names.length?'Here: '+names.join(', '):'Nobody here yet';
   if(window.pixSvg){var f=names.length?'awake':'bored',e=el('face');if(e.getAttribute('data-face')!=f){e.setAttribute('data-face',f);e.innerHTML=pixSvg(PIXELS.faces[f],34)}
     if(!el('logo').firstChild)el('logo').innerHTML=pixLogo(7)}
+  live(s.table||'');people(s.table||'');
   draw();
 }
 draw();

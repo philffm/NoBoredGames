@@ -153,6 +153,7 @@ async function hostSide() {
     const here = () => { const w = player && player.contentWindow; return !!(w && w.LP && w.S && w.S.players && w.S.players.some(p => w.LP.some(l => l.name === p.name))); };
     setInterval(() => f.contentWindow.update && f.contentWindow.update({ url, qr, table: table.read('/g/table') || '', here: here() }), 1000);
   }, 'table');
+  document.body.classList.add('atable');
   window.showTable = () => show(false);
   document.addEventListener('keydown', e => {   // focus on the outer page: hand the key on to the table's screen
     if (screen.hidden || !about.hidden || e.target !== document.body) return;
@@ -169,6 +170,7 @@ async function hostSide() {
       player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, tidy); script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); }, 'page');
     }
     screen.hidden = playing; if (player) player.hidden = !playing;
+    document.body.classList.toggle('atable', !playing);
     if (OS === 'desktop') (playing ? player : screen).contentWindow.focus();
   }
   // keep the screen on; a phone drops this lock whenever the page goes to the background, so ask again on return
