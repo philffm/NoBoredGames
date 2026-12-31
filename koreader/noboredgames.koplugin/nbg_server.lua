@@ -37,9 +37,23 @@ local function exists(path)
     return false
 end
 
+-- KOReader may give paths relative to where it runs (on a Kindle its data folder is "."): the start command changes
+-- into the data folder, so every path has to be absolute
+local function absolute(path)
+    if path:sub(1, 1) == "/" then return path end
+    local ok, lfs = pcall(require, "libs/libkoreader-lfs")
+    local here = ok and lfs.currentdir and lfs.currentdir() or os.getenv("PWD")
+    if not here then local p = io.popen("pwd"); here = p and p:read("*l"); if p then p:close() end end
+    path = path:gsub("^%./", "")
+    if path == "." or path == "" then return here end
+    return (here or ".") .. "/" .. path
+end
+Server.absolute = absolute
+
 --- plugin_dir: where bin/ is; data_dir: where the table file, the log and the pid go.
 function Server.new(plugin_dir, data_dir, opts)
     opts = opts or {}
+    plugin_dir, data_dir = absolute(plugin_dir), absolute(data_dir)
     local s = setmetatable({ dir = plugin_dir, data = data_dir, port = opts.port or Server.PORT, kindle = opts.kindle }, Server)
     s.table_path = data_dir .. "/table"
     s.pid_path = data_dir .. "/pid"

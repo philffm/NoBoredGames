@@ -1,0 +1,36 @@
+name: KOReader plugin
+# Builds the KOReader plugin and publishes it as a release, so that anybody can download
+# noboredgames.koplugin.zip from releases/latest. Runs for a tag koreader-v* (git tag koreader-v1.0 && git push
+# origin koreader-v1.0) or by hand (Actions > KOReader plugin > Run workflow, with a version).
+on:
+  push:
+    tags: ['koreader-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 1.0'
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install ziglang==0.17.1
+      - run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4 zip
+      - run: lua5.4 koreader/spec/logic_test.lua
+      - run: sh koreader/build.sh
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then tag="koreader-v$VERSION"; fi
+          notes="NoBoredGames for KOReader ${tag#koreader-v}: unpack noboredgames.koplugin.zip into KOReader's plugins folder and restart KOReader. How to: https://github.com/${GITHUB_REPOSITORY}/tree/main/koreader#readme"
+          if gh release view "$tag" > /dev/null 2>&1; then gh release upload "$tag" koreader/dist/noboredgames.koplugin.zip --clobber
+          else gh release create "$tag" koreader/dist/noboredgames.koplugin.zip --title "KOReader plugin ${tag#koreader-v}" --notes "$notes" --target "$GITHUB_SHA"; fi

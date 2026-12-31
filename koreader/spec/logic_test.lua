@@ -104,6 +104,15 @@ local h = Solo.new("fourrow", 1)   -- a vertical four for ring
 for _, c in ipairs({ 1, 2, 1, 2, 1, 2, 3, 2 }) do h:drop(c) end
 check("ring wins upright", h.winner == 2)
 
+-- paths: KOReader on a Kindle gives "./noboredgames"; the server needs them absolute
+local Server = require("nbg_server")
+local here = io.popen("pwd"):read("*l")
+check("absolute data", Server.absolute("./noboredgames") == here .. "/noboredgames")
+check("absolute plugin", Server.absolute("plugins/x.koplugin") == here .. "/plugins/x.koplugin")
+check("absolute stays", Server.absolute("/mnt/us/koreader") == "/mnt/us/koreader")
+local srv = Server.new("plugins/x.koplugin", "./noboredgames")
+check("server paths", srv.table_path == here .. "/noboredgames/table" and srv.dir == here .. "/plugins/x.koplugin")
+
 -- German
 I18n.forced = 2
 check("german", I18n.L("Start the table") == "Tisch starten" and I18n.L("unknown text") == "unknown text")

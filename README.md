@@ -1,14 +1,26 @@
 # NoBoredGames
 
-Multiplayer party games for one table: one phone is the table, everybody else joins by scanning its code. No accounts,
-and nothing to install for the guests.
-
-**Play in the browser: https://philffm.github.io/NoBoredGames/**
-
-This is the games table of [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) without the Kindle, in the
-browser.
+Multiplayer party games for one table: one device is the table, everybody else joins by scanning its code with a
+phone. No accounts, and nothing to install for the guests.
 
 Games: Four in a Row, Chess, Tilewords, Tell me more, Most likely to, Would you rather, Imposter, Backspin, Bingo.
+
+## Three ways to play
+
+| | | |
+|---|---|---|
+| **In the browser** | One phone or laptop is the table. | **[Play now](https://philffm.github.io/NoBoredGames/)** |
+| **On an e-reader with KOReader** | The Kindle, Kobo or PocketBook is the table; or pass it around and play without phones. | **[Download the plugin](https://github.com/philffm/NoBoredGames/releases/latest/download/noboredgames.koplugin.zip)** · [how to install](koreader/README.md) |
+| **On a Kindle with Pocket Pumpkin** | The Games app of Palm OS on the Kindle. | [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin) |
+
+<p align="center">
+<img src="koreader/docs/table-people.png" width="180" alt="The table on an e-reader">
+<img src="koreader/docs/game-bingo-next.png" width="180" alt="Bingo at the table">
+<img src="koreader/docs/solo-list.png" width="180" alt="Games without phones">
+</p>
+
+This repository holds the browser version and the KOReader plugin. The games server itself (`core/`) comes from
+Pocket Pumpkin.
 
 ## Links
 
@@ -47,10 +59,10 @@ ciphertext, the connecting IP addresses and the time.
 - Beside the hand-picked stations in `core/stations.txt`, every deployment (and a weekly run) collects more from
   radio-browser.info (`tools/stations.py`): only those that name the current song and allow a web page to read them.
 
-## On an e-reader with KOReader
+## The KOReader plugin
 
-`koreader/` is a KOReader plugin: the reader is the table (the same games server, built for its processor), phones join
-by its QR code. Without phones, some games are played on the reader itself. See [`koreader/README.md`](koreader/README.md).
+`koreader/`: the reader is the table (the same games server, built for its processor), phones join by its QR code;
+without phones, some games are played on the reader itself. Install, play and build: [`koreader/README.md`](koreader/README.md).
 
 ## Not in this version
 

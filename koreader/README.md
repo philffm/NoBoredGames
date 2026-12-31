@@ -1,60 +1,120 @@
-# NoBoredGames for KOReader
+<p align="center"><img src="docs/home.png" width="220" alt="NoBoredGames on an e-reader"></p>
 
-A KOReader plugin: the e-reader is the games table, phones on the same Wi-Fi scan its QR code and play in the browser.
-Without phones, some games are played on the reader itself, the reader passed around. Joining with phones stays the
-main way; *On this reader* is for when nobody has a phone at hand.
+<h1 align="center">NoBoredGames for KOReader</h1>
 
-It runs the same games server as Pocket Pumpkin's Palm OS app (`core/games.c`, built for the reader's processor), so
-the phones see the same page and the same games.
+<p align="center"><b>Your e-reader is the game table.</b><br>
+Friends scan a QR code with their phones and play along. No app, no account, no internet needed: just the same Wi-Fi.<br>
+No phones at hand? Pass the reader around and play right on it.</p>
 
-## Install
+<p align="center"><a href="https://github.com/philffm/NoBoredGames/releases/latest/download/noboredgames.koplugin.zip"><b>⬇ Download the plugin</b></a> · works on Kindle, Kobo and PocketBook with KOReader</p>
 
-1. `koreader/build.sh` writes `koreader/dist/noboredgames.koplugin.zip` (needs `zig` on `PATH`).
-2. Unpack it into KOReader's `plugins/` folder (on a Kindle: `koreader/plugins/`), so that there is
-   `plugins/noboredgames.koplugin/main.lua`. Restart KOReader.
-3. Open it from the main menu: **Tools ▸ NoBoredGames**.
+<p align="center">
+<img src="docs/table-people.png" width="200" alt="The table: a QR code, who is there, the games">
+<img src="docs/game-bingo-next.png" width="200" alt="Bingo at the table">
+<img src="docs/solo-bingo.png" width="200" alt="Bingo on the reader alone">
+<img src="docs/game-chess.png" width="200" alt="Chess, played on two phones">
+</p>
 
-## What it does
+---
 
-- **Start the table:** turns on Wi-Fi if needed, starts `bin/pumpkin-games-<processor>` on port 8765 and shows the QR
-  code of `http://<address>:8765/`. On a Kindle it opens that port in the firewall while the table is on (as KOReader's
-  SSH server does). The reader stays awake while the table is on; after three hours it stops by itself. Closing the
-  screen stops the table.
-- **At the table:** Four in a Row, Chess, Tilewords, Tell me more, Most likely to, Would you rather, Imposter and Bingo
-  (people or my year). The phones heart games; the reader starts them, asks the language, and shows the game big.
-  **Backspin is left out**: it needs Palm OS's radio helper.
-- **On this reader** (no Wi-Fi, no phones): Tell me more, Most likely to, Would you rather, Imposter (3 to 8 players look
-  at their word one after the other), Bingo my year (one card for everybody) and Four in a Row for two. In the table's
-  list a game says **Here** instead of Start when too few phones are there.
-- English or German, after KOReader's language. The questions are the server's, in both languages.
-- Tilewords counts every word, unless `noboredgames/words.txt` (one word per line) is in KOReader's settings folder.
+## Install in 3 steps
 
-## Files
+1. **Download** [`noboredgames.koplugin.zip`](https://github.com/philffm/NoBoredGames/releases/latest/download/noboredgames.koplugin.zip).
+2. **Connect your reader to the computer** with a USB cable and **unzip** the file into KOReader's `plugins` folder:
+
+   | Reader | Folder |
+   |---|---|
+   | Kindle | `koreader/plugins/` |
+   | Kobo | `.adds/koreader/plugins/` (a hidden folder) |
+   | PocketBook | `applications/koreader/plugins/` |
+
+   Afterwards there is a folder `plugins/noboredgames.koplugin` with `main.lua` in it.
+3. **Eject the reader and restart KOReader.** Open the menu at the top, then **Tools (🔧) ▸ NoBoredGames**.
+
+To update, do the same again with the new zip. To remove it, delete the folder `noboredgames.koplugin`.
+
+## How to play
+
+### With phones: the reader is the table
+
+1. Tap **Start the table**. The reader connects to Wi-Fi (it asks if Wi-Fi is off) and shows a QR code.
+2. Everybody scans it with the phone camera and types a name. The phones need to be on **the same Wi-Fi** as the reader.
+3. On their phones, players heart the games they want. The most wanted come first on the reader: tap **Start**.
+4. The phones hold the cards, the letters and the buttons. The reader shows the game big, for everybody at the table.
+
+Close the screen (✕) to stop the table. It also stops by itself after three hours.
+
+### Without phones: pass the reader around
+
+Tap **On this reader** (or **Here** in the table's list when too few phones have joined). No Wi-Fi needed.
+
+## The games
+
+| Game | Players | At the table (phones) | On the reader alone |
+|---|---|:---:|:---:|
+| **Tell me more**: questions to talk about, four decks | 2+ | ✓ | ✓ |
+| **Most likely to**: everybody points at somebody | 2+ | ✓ | ✓ |
+| **Would you rather**: two options, hands up | 2+ | ✓ | ✓ |
+| **Imposter**: one player has a different word | 3+ | ✓ | ✓ (3 to 8) |
+| **Bingo**: find people, or tell about your year | 2+ | ✓ (both kinds) | ✓ (my year) |
+| **Four in a Row** | 2 | ✓ | ✓ |
+| **Chess** | 2 | ✓ | |
+| **Tilewords**: build words on a board | 2 to 4 | ✓ | |
+
+Questions in English and German. The reader's screens follow KOReader's language (English or German).
+
+## Questions
+
+**The phones can't open the page.** They must be on the same Wi-Fi as the reader. Guest networks and some routers
+keep devices apart ("client isolation"); a phone hotspot works well: connect the reader and the other phones to it.
+
+**Does it need the internet?** No. The reader runs the games itself and the phones talk to it directly in your Wi-Fi.
+Nothing is sent anywhere else, and there is no account.
+
+**Does the reader go to sleep?** Not while the table is on. Closing the screen lets it sleep again.
+
+**Android?** Not supported: KOReader on Android may not start the games server.
+
+**Which version of KOReader?** A recent one. Made and tried with KOReader 2026.07.
+
+**Is there more?** NoBoredGames also runs [in the browser](https://philffm.github.io/NoBoredGames/) (one phone is the
+table) and on Kindles with [Pocket Pumpkin](https://github.com/philffm/pocket-pumpkin).
+
+---
+
+## For developers
+
+The plugin runs the same games server as the browser version and Pocket Pumpkin (`core/games.c`), built as a static
+program for the reader's processor. The reader starts it on port 8765, reads the table file it writes after every
+change, and sends the table's own requests (start a game, next Bingo question) to 127.0.0.1. On a Kindle it opens the
+port in the firewall while the table is on, as KOReader's SSH server does.
+
+    koreader/build.sh                  # servers for arm, arm64, x86_64 + the questions + dist/noboredgames.koplugin.zip
+    lua koreader/spec/logic_test.lua   # tests: the table file and the games played alone (Lua 5.1-5.4, LuaJIT)
+    koreader/emu/shots.sh              # pictures of every screen from desktop KOReader in Docker -> koreader/emu/shots/
+    koreader/emu/shots.sh DIR de 1448x1072   # German, landscape
+
+**Releasing:** push a tag `koreader-vX.Y` (or run the workflow *KOReader plugin* by hand). The workflow tests, builds
+and attaches the zip to a release; the download link above always points to the latest one.
+
+`shots.sh` builds the Docker image `koreader-emu` (KOReader for Linux, `emu/Dockerfile`) on first use. A user patch
+(`emu/2-nbg-shots.lua`) opens the plugin, lets three phones join by curl, goes through the screens and saves a picture
+of each. The files go in and out of Docker as tar streams, so no shared folder is needed.
 
 | File | |
 |---|---|
 | `main.lua`, `_meta.lua` | the plugin: the menu entry, opening the screen, stopping the server when KOReader quits |
-| `nbg_screen.lua` | every screen (follows the Palm app `apps/Games` of the Kindle repo) |
+| `nbg_screen.lua` | every screen (follows the Palm app `apps/Games` of Pocket Pumpkin) |
 | `nbg_ui.lua` | the pieces: buttons, framed questions, pixel art, boards drawn by hand, the QR code |
-| `nbg_server.lua` | starts and stops the server, reads its table file, sends the table's requests to 127.0.0.1 |
+| `nbg_server.lua` | starts and stops the server, reads its table file, sends the table's requests |
 | `nbg_table.lua` | reads the table file (`out=` of the server). Pure Lua |
 | `nbg_solo.lua` | the games played on the reader alone. Pure Lua |
 | `nbg_i18n.lua` | the German texts |
 | `nbg_questions.lua` | generated by `tools/mkkoquestions.py` from `core/party.h` and `core/talk.h` |
 | `nbg_pixels.lua` | generated by `tools/pixels.py` |
-| `bin/` | made by `build.sh`, not in git: `pumpkin-games-arm` (Kindle, Kobo, PocketBook), `-arm64`, `-x86_64` (desktop Linux) |
+| `bin/` | made by `build.sh`, not in git: `pumpkin-games-arm` (Kindle, Kobo, PocketBook), `-arm64`, `-x86_64` |
 
-After `tools/sync.sh` brought new questions, run `koreader/build.sh` (it runs `mkkoquestions.py`).
+After `tools/sync.sh` brought new questions, run `koreader/build.sh` again (it runs `mkkoquestions.py`).
+Tilewords counts every word, unless `noboredgames/words.txt` (one word per line) is in KOReader's settings folder.
 
-## Testing
-
-    lua koreader/spec/logic_test.lua   # the table file and the games played alone (also runs in KOReader's LuaJIT)
-    koreader/emu/shots.sh              # pictures of every screen from desktop KOReader in Docker -> koreader/emu/shots/
-    koreader/emu/shots.sh DIR de 1448x1072   # German, landscape
-
-`shots.sh` builds the Docker image `koreader-emu` (KOReader for Linux, `emu/Dockerfile`) on first use. A user patch
-(`emu/2-nbg-shots.lua`) opens the plugin, lets three phones join by curl, goes through the screens and saves a picture
-of each. Docker needs no shared folder: the files go in and out as tar streams.
-
-Not tested yet on a real reader: the firewall hole on a Kindle, Wi-Fi turning on from the plugin, and how long the
-reader stays awake with the table on. Android is not supported (a plugin may not start the server there).
+Backspin is left out: it needs Pocket Pumpkin's radio helper.
