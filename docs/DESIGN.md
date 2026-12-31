@@ -10,7 +10,12 @@ keeps the Palm look). What makes it NoBoredGames stays the same in all of them.
 - Black on white. No other colour except one accent, the pumpkin (`#b4461c`), for whose turn it is, always with words too.
 - Filled means "do this" or "on", outlined or grey means "you can". **One filled button on a screen.**
 - Players told apart by shape and hatching, not by colour.
-- One word for one thing, everywhere (see Words). No animation, no toasts.
+- One word for one thing, everywhere (see Words). No toasts.
+- **Perks in the browser, never on the Kindle** (`web/perks.js`): short sounds made on the spot (a tick on a tap, a
+  chime when it is your turn, a pop for a Bingo square, a drop for a disc, a little tune for a win, a blip when someone
+  joins) and a little motion (a press, a lift on hover, the new Bingo question coming in, confetti for your own win).
+  They never say anything the screen does not say: **Sounds** in the "i" sheet turns them off, and with Reduce Motion
+  there is no motion. The games and the players' page stay the same; the perks only watch them.
 - An error says what happened and what to do next, with **Try again** where trying again helps.
 - System fonts only: nothing is downloaded (SF on Apple devices, Roboto on Android, the system's on computers).
 

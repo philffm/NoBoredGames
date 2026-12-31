@@ -87,6 +87,7 @@ function draw(){
 }
 function pick(i){var c=el('games').children;if(!c.length)return;PICKED=true;SEL=(i+c.length)%c.length;draw();el('games').children[SEL].focus()}
 el('games').addEventListener('click',function(e){var t=e.target.closest('.tile');if(t){PICKED=true;SEL=+t.getAttribute('data-i');draw();el('games').children[SEL].focus()}});
+el('games').addEventListener('focusin',function(e){var t=e.target.closest('.tile');if(t&&+t.getAttribute('data-i')!=SEL){PICKED=true;SEL=+t.getAttribute('data-i');draw()}});
 el('too').onclick=function(){parent.playHere&&parent.playHere()};
 el('qr').onclick=function(){el('join').classList.toggle('big')};
 el('qr').onkeydown=function(e){if(e.key=='Enter'){e.stopPropagation();this.onclick()}};

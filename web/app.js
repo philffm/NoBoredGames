@@ -105,7 +105,7 @@ async function guest() {
   let link = await peer.join(room, gone), busy = false, missed = 0, rejoining = false;
   const send = (m, p, b) => link(m, p, b);   // the frame keeps this; after a new connection it goes there
   note.remove();
-  const extra = play && await quickScript(play, { host: false }), tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js');
+  const extra = play && await quickScript(play, { host: false }), tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js') + await load('perks.js');
   frame(text(await send('GET', '/')), send, f => { script(f.contentDocument, tidy); if (extra) script(f.contentDocument, extra); }, 'page');
   // The table sleeps when its phone locks or another app is in front: say so at once, and come back by itself.
   const away = document.getElementById('away');
@@ -145,7 +145,7 @@ async function hostSide() {
   const qr = table.qr(url);
   note.remove();
   let player = null;
-  const words = await load('pixels.js') + await load('i18n.js');
+  const words = await load('pixels.js') + await load('i18n.js') + await load('perks.js');
   const screen = frame(hostHtml.replace('/*KINDS*/', kinds), local, f => {
     script(f.contentDocument, words);
     if (play) show(true);
@@ -153,7 +153,6 @@ async function hostSide() {
     const here = () => { const w = player && player.contentWindow; return !!(w && w.LP && w.S && w.S.players && w.S.players.some(p => w.LP.some(l => l.name === p.name))); };
     setInterval(() => f.contentWindow.update && f.contentWindow.update({ url, qr, table: table.read('/g/table') || '', here: here() }), 1000);
   }, 'table');
-  document.body.classList.add('atable');
   window.showTable = () => show(false);
   document.addEventListener('keydown', e => {   // focus on the outer page: hand the key on to the table's screen
     if (screen.hidden || !about.hidden || e.target !== document.body) return;
@@ -166,11 +165,10 @@ async function hostSide() {
   };
   async function show(playing, game) {
     if (playing && !player) {
-      const extra = game ? await quickScript(game, { host: true, solo: true }) : play ? await quickScript(play, { host: true, url, qr }) : '', tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js');
+      const extra = game ? await quickScript(game, { host: true, solo: true }) : play ? await quickScript(play, { host: true, url, qr }) : '', tidy = await load('pixels.js') + await load('tidy.js') + await load('i18n.js') + await load('perks.js');
       player = frame(text(await local('GET', '/')), local, f => { script(f.contentDocument, tidy); script(f.contentDocument, kinds + bar); if (extra) script(f.contentDocument, extra); }, 'page');
     }
     screen.hidden = playing; if (player) player.hidden = !playing;
-    document.body.classList.toggle('atable', !playing);
     if (OS === 'desktop') (playing ? player : screen).contentWindow.focus();
   }
   // keep the screen on; a phone drops this lock whenever the page goes to the background, so ask again on return
