@@ -25,7 +25,7 @@ local Screen = InputContainer:extend{
     view = "home",     -- home, table, lang, sololist, sololang, solo
 }
 
--- the games: their names, who plays, and how many must be at the table (Backspin needs Palm OS's radio helper)
+-- the games: their names, who plays, and how many must be at the table
 local GAME = {
     fourrow   = { name = "Four in a Row", sub = "two players", min = 2, nolang = true },
     tilewords = { name = "Tilewords", sub = "2 to 4 players", min = 2 },
@@ -35,8 +35,13 @@ local GAME = {
     spy       = { name = "Imposter", sub = "3 to 4 players", min = 3 },
     chess     = { name = "Chess", sub = "two players", min = 2, nolang = true },
     bingo     = { name = "Bingo", sub = "2 to 4 players", min = 2 },
+    backspin  = { name = "Backspin", sub = "songs from the radio, 2 to 4 players", min = 2 },
 }
-local TABLE_GAMES = { "fourrow", "chess", "bingo", "tilewords", "talk", "likely", "rather", "spy" }   -- hearts move a game up
+-- what Backspin's radio plays (the server's words, core/games.c bk_choose)
+local KINDS = { { "any", "Any" }, { "70s", "70s" }, { "80s", "80s" }, { "90s", "90s" }, { "00s", "00s" }, { "10s", "10s" },
+    { "rock", "Rock" }, { "pop", "Pop" }, { "hiphop", "Hip-Hop" }, { "schlager", "Schlager" },
+    { "de", "Deutsch" }, { "en", "English" }, { "fr", "Français" }, { "es", "Español" } }
+local TABLE_GAMES = { "fourrow", "chess", "bingo", "backspin", "tilewords", "talk", "likely", "rather", "spy" }   -- hearts move a game up
 local SOLO_SUB = {
     talk = "a question to talk about, pass it on", likely = "everybody points at somebody", rather = "hands up for one side",
     spy = "pass the reader round, find who has another word", bingo = "my year: one card for everybody",
@@ -103,9 +108,12 @@ end
 -- a framed question: a small head line and the text, big
 function Screen:framed(head, text, w, size)
     local pad = UI.px(14)
+    local inner = w - 2 * pad - UI.px(6)
+    local list = {}   -- no holes: a list that starts with nil draws nothing
+    if head then list[#list + 1] = UI.line(head, 16, false, inner, UI.GRAY); list[#list + 1] = UI.vspace(UI.px(6)) end
+    list[#list + 1] = UI.text(text, size or 26, true, inner)
     return FrameContainer:new{ bordersize = UI.px(3), padding = pad, margin = 0, radius = UI.px(6), background = UI.WHITE,
-        UI.column({ head and UI.line(head, 16, false, w - 2 * pad - UI.px(6), UI.GRAY) or nil, head and UI.vspace(UI.px(6)) or nil,
-            UI.text(text, size or 26, true, w - 2 * pad - UI.px(6)) }),
+        UI.column(list),
     }
 end
 
@@ -133,6 +141,7 @@ function Screen:render(flash)
     if v == "solo" then w = self:drawSolo()
     elseif v == "sololist" then w = self:drawSoloList()
     elseif v == "sololang" or v == "lang" then w = self:drawLanguage()
+    elseif v == "kinds" then w = self:drawKinds()
     elseif v == "table" then
         if Table.playing(self.t) and not self.codeView then w = self:drawGame() else w = self:drawLobby() end
     else w = self:drawHome() end
@@ -262,6 +271,41 @@ function Screen:drawLanguage()
     end, { { "Back", function() self:go(solo and "sololist" or "table") end } })
 end
 
+-- Backspin: what shall the radio play? On starting it, and during the game (Genre)
+function Screen:drawKinds()
+    local changing = self.changing
+    return self:page_("Backspin", changing and L("another genre") or nil, function(cw)
+        local per, gap, bh = 3, UI.px(10), UI.px(58)
+        local bw = math.floor((cw - (per - 1) * gap) / per)
+        local col = { UI.line(L("What shall the radio play?"), 24, true, cw), UI.vspace(UI.px(6)),
+            UI.text(L("Every round a song from a radio station; the phones play it, nobody sees it."), 16, false, cw),
+            UI.vspace(UI.px(16)) }
+        for i = 1, #KINDS, per do
+            local r = {}
+            for j = i, math.min(i + per - 1, #KINDS) do
+                local k = KINDS[j]
+                if j > i then r[#r + 1] = UI.hspace(gap) end
+                r[#r + 1] = UI.button(L(k[2]), bw, bh, function() self:chooseKind(k[1]) end, { size = 20, primary = k[1] == (self.kind or "any") })
+            end
+            col[#col + 1] = UI.row(r)
+            col[#col + 1] = UI.vspace(gap)
+        end
+        return UI.column(col)
+    end, { { changing and "Back to the game" or "Back", function() self.changing = false; self:go("table") end } })
+end
+
+function Screen:chooseKind(k)
+    self.kind = k
+    local body = "game=backspin&lang=" .. (self.changing and ("to-" .. k) or k) .. "&deck=4"
+    local was = self.changing
+    self.changing = false
+    if not self:post("/api/kstart", body) then
+        if not was then self.codeView = false end
+    end
+    self.view = "table"
+    self:render(true)
+end
+
 ------------------------------------------------------------------------------------------------------- the game running
 
 function Screen:scores(w, size)
@@ -378,6 +422,7 @@ function Screen:drawGame()
             return UI.column(col)
         end, self:gameButtons(year and (t.over or 0) == 0 and { "Next question", function() self:post("/api/knext", "") end, { primary = true } } or nil))
     end
+    if g == "backspin" then return self:drawBackspin() end
     -- the boards: Four in a Row, Chess, Tilewords
     local over = (t.over or 0) ~= 0
     local sub = over and L("game over") or string.format(L("%s to move"), Table.seatName(t, t.turn))
@@ -411,6 +456,67 @@ function Screen:drawGame()
 end
 
 -- Four in a Row: rows of "0", "1" (solid), "2" (ring), top row first; tap: a column (for the game played here)
+-- Backspin on the table: who is up, the song once it is guessed, and the standings; sound and choosing are on the phones
+function Screen:drawBackspin()
+    local t = self.t
+    local phase = t.phase or 0
+    if phase == 3 then   -- the end: the winner, the table, the last songs
+        local win
+        for _, p in ipairs(Table.seated(t)) do if not win or p.score > win.score then win = p end end
+        return self:page_("Backspin", L("game over"), function(cw)
+            local col = { self:framed(nil, string.format(L("%s wins"), win and win.name or "?"), cw, 30), UI.vspace(UI.px(14)),
+                self:scores(cw, 24), UI.vspace(UI.px(18)) }
+            if #t.songs > 0 then
+                col[#col + 1] = UI.line(L("Songs tonight"), 18, true, cw)
+                col[#col + 1] = UI.vspace(UI.px(6))
+                for i = #t.songs, 1, -1 do
+                    local yr, title, artist = t.songs[i]:match("^(%d*)|([^|]*)|?(.*)$")
+                    col[#col + 1] = UI.line((yr or "") .. "   " .. (title or t.songs[i]) .. ((artist or "") ~= "" and (" - " .. artist) or ""), 18, false, cw)
+                    col[#col + 1] = UI.rule(cw)
+                    col[#col + 1] = UI.vspace(UI.px(6))
+                end
+            end
+            return UI.column(col)
+        end, { { "Play again", function() self:post("/api/kstart", "game=backspin&lang=again&deck=4") end, { primary = true } },
+               { "End game", function() self:endGame() end } })
+    end
+    local head
+    if phase == 0 then head = L("Finding a song")
+    elseif phase == 1 then head = string.format(L("%s is up"), Table.seatName(t, t.turn))
+    else head = (t.caught or 0) ~= 0 and L("Right place") or L("Not there") end
+    local sub = (t.round or 0) > 0 and string.format(L("round %d, %d years win"), t.round, t.rounds or 6) or string.format(L("%d years win"), t.rounds or 6)
+    return self:page_("Backspin", sub, function(cw, ch)
+        local col = { UI.line(head, 28, true, cw), UI.vspace(UI.px(10)) }
+        if phase == 0 then
+            col[#col + 1] = UI.text(L(t.note ~= "" and t.note or "Asking the radio"), 20, false, cw)
+            col[#col + 1] = UI.vspace(UI.px(16))
+        end
+        if phase == 2 then
+            col[#col + 1] = UI.line(tostring(t.year or ""), 64, true, cw)
+            col[#col + 1] = UI.text(t.title or "", 26, true, cw)
+            col[#col + 1] = UI.text(t.artist or "", 22, false, cw)
+            col[#col + 1] = UI.vspace(UI.px(18))
+        else   -- the record: the song is hidden
+            local r = math.min(UI.px(90), math.floor(ch / 6))
+            col[#col + 1] = UI.center(cw, 2 * r + UI.px(8), UI.canvas(2 * r + 2, 2 * r + 2, function(bb, x, y)
+                local cx, cy = x + r + 1, y + r + 1
+                UI.disc(bb, cx, cy, r, UI.BLACK)
+                for i, f in ipairs({ 0.75, 0.72, 0.55, 0.52 }) do UI.disc(bb, cx, cy, math.floor(r * f), i % 2 == 1 and UI.WHITE or UI.BLACK) end
+                UI.disc(bb, cx, cy, math.floor(r * 0.36), UI.accent())
+                UI.disc(bb, cx, cy, math.max(2, math.floor(r * 0.06)), UI.WHITE)
+            end))
+            col[#col + 1] = UI.vspace(UI.px(8))
+            col[#col + 1] = UI.text(L("The song plays on your phones."), 20, false, cw, { align = "center" })
+            col[#col + 1] = UI.vspace(UI.px(16))
+        end
+        col[#col + 1] = UI.rule(cw)
+        col[#col + 1] = UI.vspace(UI.px(8))
+        col[#col + 1] = self:scores(cw, 24)
+        if t.msg ~= "" then col[#col + 1] = UI.vspace(UI.px(10)); col[#col + 1] = UI.text(t.msg, 16, false, cw, { align = "center" }) end
+        return UI.column(col)
+    end, self:gameButtons({ "Genre", function() self.changing = true; self:go("kinds") end }))
+end
+
 function Screen:fourBoard(rows, side, cw, tap, line)
     local cell = math.floor(math.min(cw - UI.px(8), side * 7 / 6) / 7)
     local w, h = cell * 7, cell * 6
@@ -711,7 +817,7 @@ function Screen:onTick()
     if not (self.server and self.server:running()) then
         self:keepAwake(false)
         self.t = Table.parse("")
-        if self.view == "table" or self.view == "lang" then self.note = L("The table stopped."); self:go("home") end
+        if self.view == "table" or self.view == "lang" or self.view == "kinds" then self.note = L("The table stopped."); self:go("home") end
         return
     end
     if self.server.started and os.time() - self.server.started > 3 * 3600 then   -- three hours: somebody forgot it
@@ -743,6 +849,7 @@ function Screen:pickGame(g)
     local few = #self.t.players < GAME[g].min
     if few and soloable(g) then return self:pickSolo(g) end
     if few then return end
+    if g == "backspin" then self.changing = false; return self:go("kinds") end
     if GAME[g].nolang then
         if not self:post("/api/kstart", "game=" .. g .. "&lang=en&deck=4") then self.codeView = false end
         return

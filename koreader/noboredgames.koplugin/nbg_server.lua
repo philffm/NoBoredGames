@@ -58,6 +58,7 @@ function Server.new(plugin_dir, data_dir, opts)
     s.table_path = data_dir .. "/table"
     s.pid_path = data_dir .. "/pid"
     s.log_path = data_dir .. "/log"
+    s.radio_dir = data_dir .. "/radio"
     return s
 end
 
@@ -107,8 +108,11 @@ function Server:start()
     os.remove(self.table_path)
     -- words for Tilewords: one per line in words.txt next to the table file; without it every word counts
     local words = exists(self.data .. "/words.txt") and (" " .. sh(self.data .. "/words.txt")) or ""
-    os.execute(string.format("cd %s && (%s %d%s out=%s > %s 2>&1 & echo $! > %s)",
-        sh(self.data), sh(bin), self.port, words, sh(self.table_path), sh(self.log_path), sh(self.pid_path)))
+    -- Backspin: the radio helper (radio/radio.sh) finds the songs; the server asks it through files in radio_dir
+    local radio = ""
+    if self:startRadio() then radio = " radio=" .. sh(self.radio_dir) end
+    os.execute(string.format("cd %s && (%s %d%s%s out=%s > %s 2>&1 & echo $! > %s)",
+        sh(self.data), sh(bin), self.port, words, radio, sh(self.table_path), sh(self.log_path), sh(self.pid_path)))
     self:door(true)
     self.started = os.time()
     for _ = 1, 10 do   -- a moment for it to come up (or to fail, a port in use)
@@ -118,10 +122,47 @@ function Server:start()
     end
     if self:running() then return true end
     self:door(false)
+    self:stopRadio()
     return nil, "failed", readFile(self.log_path)
 end
 
+-- a Lua 5.1 for the radio helper's text work: KOReader's own luajit (next to reader.lua), else one on PATH
+function Server:lua()
+    for _, p in ipairs({ absolute("luajit"), absolute("../luajit") }) do if exists(p) then return p end end
+    for _, n in ipairs({ "luajit", "lua5.1", "lua" }) do
+        if run("command -v " .. n .. " >/dev/null 2>&1") then return n end
+    end
+end
+
+function Server:radioPid()
+    local f = io.open(self.radio_dir .. "/pid", "r")
+    local pid = f and tonumber(f:read("*l") or "")
+    if f then f:close() end
+    if pid and exists("/proc/" .. pid) then return pid end
+end
+
+--- Start Backspin's radio helper, if the plugin has it and there is curl and a Lua. True when it runs.
+function Server:startRadio()
+    if self:radioPid() then return true end
+    local script, lua = self.dir .. "/radio/radio.sh", self:lua()
+    if not (exists(script) and lua and run("command -v curl >/dev/null 2>&1")) then return false end
+    os.execute("mkdir -p " .. sh(self.radio_dir))
+    -- in a session of its own (setsid, where there is one): it outlives a closed terminal and KOReader's own restarts
+    local setsid = run("command -v setsid >/dev/null 2>&1") and "setsid " or ""
+    os.execute(string.format("(TMPDIR=/tmp %ssh %s %s %s > /dev/null 2>&1 & echo $! > %s)",
+        setsid, sh(script), sh(self.radio_dir), sh(lua), sh(self.radio_dir .. "/pid")))
+    return self:radioPid() ~= nil
+end
+
+function Server:stopRadio()
+    local pid = self:radioPid()
+    if pid then os.execute("kill " .. pid .. " 2>/dev/null") end
+    os.remove(self.radio_dir .. "/pid")
+    os.execute("rm -f /tmp/backspin-*.mp3 2>/dev/null")   -- the recordings: they stay on no reader
+end
+
 function Server:stop()
+    self:stopRadio()
     local pid = self:pid()
     if pid then os.execute("kill " .. pid .. " 2>/dev/null") end
     os.remove(self.pid_path)
